@@ -1,0 +1,685 @@
+# Project: QA Automation Training Playground
+
+## Role
+
+Act as a Senior Full-Stack Engineer, Software Architect, DevOps Engineer, and QA Automation Architect.
+
+Your responsibility is to design and build a production-quality, locally runnable web application called **QA Automation Training Playground**.
+
+This project is intended to teach junior and intermediate QA Automation Engineers how real-world web applications work and how to test them using traditional automation and advanced AI-powered agentic orchestration.
+
+Do not build a simple static demo. Build a realistic, fully functional business application with real database operations, REST APIs, authentication, authorization, and deliberately configurable application behaviours.
+
+I will use this application to teach:
+- UI automation.
+- API automation.
+- Database testing and SQL.
+- End-to-end testing.
+- Authentication and authorization testing.
+- Negative testing.
+- Performance and reliability testing.
+- Flaky test investigation.
+- AI-powered testing.
+- MCP-based database and application interaction.
+- Multi-agent test orchestration.
+
+## 1. Technology stack
+
+Use the following technologies:
+
+### Frontend
+- React
+- TypeScript
+- Vite
+- Tailwind CSS
+- A modern, responsive component library.
+
+### Backend
+- Python
+- FastAPI
+- SQLAlchemy
+- Pydantic
+- Alembic for database migrations.
+- JWT authentication.
+
+### Database
+- PostgreSQL.
+- Relational database design with proper foreign keys, indexes, constraints, and relationships.
+
+### Infrastructure
+- Docker.
+- Docker Compose.
+- Redis where required for caching or advanced scenarios.
+- Environment-based configuration.
+- Makefile for application commands.
+
+### MCP
+- Python MCP SDK.
+- Implement MCP as a separate service.
+- Provide secure database and application interaction tools.
+
+### API documentation
+- OpenAPI.
+- Swagger UI.
+- Proper request and response schemas.
+
+Keep the application modular and maintainable. Use clean architecture principles where appropriate.
+
+## 2. Application business domain
+
+Build a realistic e-commerce application.
+
+The application should have two main interfaces:
+
+1. Customer-facing storefront.
+2. Administrative dashboard.
+
+### Customer storefront
+
+Implement the following functionality:
+
+- User registration and login.
+- Product listing.
+- Product details.
+- Product search.
+- Category filtering.
+- Price filtering.
+- Sorting.
+- Pagination.
+- Product reviews and ratings.
+- Add to cart.
+- Update cart quantities.
+- Remove products from cart.
+- Checkout.
+- Address management.
+- Order creation.
+- Order history.
+- Order details.
+- Order cancellation.
+- Return requests.
+- Notifications.
+
+Implement actual backend business logic for every feature.
+
+### Business rules
+
+Examples:
+
+- Customers cannot purchase more items than available inventory.
+- Cart quantities must be validated.
+- Product prices must be calculated on the backend.
+- Orders must retain their purchase-time product prices.
+- Order creation should correctly update inventory.
+- Invalid payment attempts must not create successful orders.
+- Cancelled orders should follow defined inventory-restoration rules.
+- Customers cannot access another customer's orders.
+- Reviews should only be allowed for eligible purchases.
+- Duplicate checkout requests should not create duplicate orders.
+
+Implement realistic validation and error handling.
+
+## 3. Admin dashboard
+
+Create a separate administrative dashboard with role-based access.
+
+The admin should be able to:
+
+- View dashboard statistics.
+- Manage users.
+- Create, edit, and delete products.
+- Manage categories.
+- Manage inventory.
+- View and manage orders.
+- Update order statuses.
+- Manage reviews.
+- View payments.
+- View audit logs.
+- Manage application configuration.
+- Control training environment settings.
+
+Enforce permissions in the backend, not just the frontend.
+
+## 4. User personas
+
+Create the following predefined accounts.
+
+| Username | Behaviour |
+|---|---|
+| standard_user | Normal application behaviour |
+| locked_out_user | Login is blocked with an appropriate error |
+| problem_user | Intentionally problematic UI/data behaviour |
+| performance_glitch_user | Slow responses |
+| error_user | Controlled application errors |
+| visual_user | Intentional visual inconsistencies |
+| admin_user | Full administrative permissions |
+
+Provide demo credentials on the login page.
+
+Use environment-based configuration for demo passwords. Never expose real credentials or production secrets.
+
+Each persona should have deliberately implemented behaviour that can be tested repeatedly.
+
+The standard user must always have a normal and predictable experience.
+
+## 5. Database design
+
+Design a proper relational PostgreSQL database.
+
+Include at least the following tables:
+
+- users
+- roles
+- permissions
+- user_roles
+- products
+- categories
+- product_categories
+- inventory
+- carts
+- cart_items
+- addresses
+- orders
+- order_items
+- payments
+- reviews
+- return_requests
+- notifications
+- audit_logs
+- application_settings
+
+Add appropriate foreign keys, indexes, unique constraints, timestamps, and relationships.
+
+Use migrations through Alembic.
+
+### Seed data
+
+On the initial database setup, automatically insert realistic dummy data:
+
+- Multiple customers.
+- Admin account.
+- Multiple product categories.
+- At least 30 products.
+- Different stock quantities.
+- Several historical orders.
+- Reviews.
+- Addresses.
+- Different order and payment statuses.
+
+Make the seed process deterministic and repeatable.
+
+The login page should display available demo accounts.
+
+## 6. REST API implementation
+
+Every major frontend feature must have corresponding REST API endpoints.
+
+Use versioned endpoints under `/api/v1`.
+
+Implement:
+
+- Authentication endpoints.
+- User endpoints.
+- Product endpoints.
+- Category endpoints.
+- Cart endpoints.
+- Checkout endpoints.
+- Order endpoints.
+- Payment endpoints.
+- Inventory endpoints.
+- Review endpoints.
+- Address endpoints.
+- Admin endpoints.
+- Application configuration endpoints.
+
+Support:
+
+- GET
+- POST
+- PUT
+- PATCH
+- DELETE
+
+Implement proper:
+- HTTP status codes.
+- Request validation.
+- Response schemas.
+- Pagination.
+- Sorting.
+- Filtering.
+- Authentication.
+- Authorization.
+- Error responses.
+- API logging.
+
+Generate complete Swagger documentation.
+
+Do not implement fake endpoints that return hardcoded success responses.
+
+## 7. SQL Practice Playground
+
+Create a dedicated SQL Practice section.
+
+This is a major part of the project.
+
+Students should be able to understand the database and practice real SQL CRUD operations.
+
+### Features
+
+- SQL editor.
+- Execute SQL button.
+- Results table.
+- Query execution status.
+- Execution time.
+- Error messages.
+- Database table explorer.
+- Table structure viewer.
+- Foreign-key relationship viewer.
+- Query history.
+- Example SQL exercises.
+
+Support controlled practice with:
+
+- SELECT
+- INSERT
+- UPDATE
+- DELETE
+- JOIN
+- GROUP BY
+- ORDER BY
+- WHERE
+- Subqueries
+- Aggregate functions.
+
+Allow students to verify their SQL changes by exploring the application and APIs.
+
+### Security requirements
+
+- Use a dedicated restricted database role.
+- Never expose database credentials to the browser.
+- Use a backend SQL execution service.
+- Enforce statement restrictions, query timeouts, and row limits.
+- Block schema-changing operations and privileged commands.
+- Keep application administrative database operations separate.
+- Make it impossible to access the production database through this playground.
+
+The SQL Practice section must be controlled by a global feature flag.
+
+## 8. Application Behaviour Controller
+
+Create a dedicated Behaviour Controller in the admin dashboard.
+
+It should allow administrators to simulate different application conditions.
+
+Implement the following modes:
+
+### Normal mode
+All features work normally.
+
+### Slow mode
+Simulate slow application behaviour.
+
+Allow configuration of:
+- Global response delay.
+- API response delay.
+- Database operation delay.
+- Specific endpoint delay.
+
+### Unstable mode
+Simulate intermittent failures.
+
+Allow configuration of:
+- API failure percentage.
+- Random request timeouts.
+- Intermittent 500 responses.
+- Specific endpoint failures.
+
+### Broken mode
+Introduce selected intentional business or UI defects.
+
+### Clean mode
+Restore predictable behaviour suitable for repeatable automation.
+
+These modes must be configurable without changing source code or rebuilding containers.
+
+Implement the simulation at the appropriate backend or frontend layers.
+
+Do not introduce uncontrolled random behaviour into normal mode.
+
+All simulated behaviours should be logged and observable.
+
+## 9. Dynamic UI requirements
+
+The application must behave like a real production application.
+
+Avoid static dummy elements.
+
+Examples:
+- Product IDs should come from database records.
+- Order IDs should be generated.
+- Cart contents should be dynamic.
+- Pagination should reflect actual database records.
+- Notifications should depend on application state.
+- Admin controls should depend on permissions.
+- Product availability should depend on inventory.
+- Different users should see different data.
+
+Use stable `data-testid` attributes for automation.
+
+Do not make every locator dependent on random CSS classes or unstable DOM structures.
+
+Provide realistic loading states, empty states, error states, and success messages.
+
+## 10. CLI command interface
+
+Create a Makefile and supporting scripts.
+
+The following commands must work:
+
+```bash
+make start
+make stop
+make restart
+make status
+make logs
+
+make sql-on
+make sql-off
+
+make slow-on
+make slow-off
+
+make chaos-on
+make chaos-off
+
+make reset-db
+make clean
+```
+
+Support configurable parameters:
+
+```bash
+make slow-on DELAY=2000
+
+make api-slow ENDPOINT=/api/v1/products DELAY=3000
+
+make chaos-on FAILURE_RATE=20
+
+make reset-db
+```
+
+Requirements:
+
+- `make start` starts all required services.
+- `make stop` stops all services without deleting database data.
+- `make restart` restarts the application.
+- `make status` displays service health.
+- `make sql-on` enables the SQL Practice section.
+- `make sql-off` disables the SQL Practice section.
+- `make slow-on` enables application latency.
+- `make slow-off` disables application latency.
+- `make chaos-on` enables controlled failures.
+- `make chaos-off` disables controlled failures.
+- `make reset-db` recreates the database and inserts the original seed data.
+- `make clean` stops services and removes local Docker volumes after confirmation.
+
+Commands must be reliable and documented.
+
+Implement environment profiles:
+
+- normal
+- slow
+- unstable
+- broken
+- clean
+
+## 11. MCP integration
+
+Implement a separate Python MCP server.
+
+The MCP server should expose tools for AI agents.
+
+### Database tools
+
+- list_tables
+- get_database_schema
+- get_table_structure
+- get_table_relationships
+- execute_read_query
+- get_user_by_email
+- get_order_details
+- get_product_inventory
+
+### Application tools
+
+- get_application_state
+- get_api_endpoints
+- get_enabled_features
+- get_environment_configuration
+
+### Administrative tools
+
+- enable_sql_playground
+- disable_sql_playground
+- enable_slow_mode
+- disable_slow_mode
+- enable_chaos_mode
+- disable_chaos_mode
+- reset_test_database
+
+Apply strict authentication and authorization.
+
+Database inspection should be read-only by default.
+
+Destructive operations such as resetting the database must require explicit administrative authorization and must only operate on a disposable training environment.
+
+Document how to connect the MCP server to Claude Code and other MCP-compatible AI clients.
+
+Provide example MCP configuration files.
+
+## 12. Docker requirements
+
+Use Docker Compose.
+
+Separate services logically:
+
+- frontend
+- backend
+- postgres
+- mcp-server
+- redis (optional)
+
+Requirements:
+
+- Persistent PostgreSQL volume.
+- Health checks.
+- Environment variables.
+- Service dependencies.
+- Proper restart policies.
+- Isolated internal database network.
+- Separate application and database credentials.
+
+Support clean environment recreation.
+
+I should be able to reset the database and rerun the same automation scenarios with predictable initial data.
+
+Do not expose PostgreSQL directly to the public internet.
+
+## 13. Automation readiness
+
+Although the main application is not an automation framework, it must be designed specifically for QA automation.
+
+Make sure every major workflow is testable through UI, API, and database validation.
+
+Provide example scenarios covering:
+
+### UI
+- Login success and failure.
+- Product search.
+- Product filtering.
+- Cart operations.
+- Checkout.
+- Order cancellation.
+- Admin product management.
+- Permission validation.
+
+### API
+- CRUD operations.
+- Authentication.
+- Authorization.
+- Invalid payloads.
+- Missing fields.
+- Boundary conditions.
+- Duplicate requests.
+- Pagination.
+- Error responses.
+
+### Database
+- CRUD operations.
+- Foreign-key relationships.
+- JOIN queries.
+- Data integrity.
+- Order and inventory consistency.
+- Transaction validation.
+
+### Advanced QA scenarios
+- Slow API responses.
+- Intermittent failures.
+- API timeouts.
+- Retry behaviour.
+- Race conditions.
+- Duplicate checkout requests.
+- Concurrent inventory updates.
+- Session expiration.
+- Role-based access control.
+- Visual inconsistencies.
+
+Provide a collection of example API requests and a small Playwright JavaScript example suite.
+
+Do not build the entire AI orchestration framework inside this application. Keep the application independent so students can connect their own automation and AI agents.
+
+## 14. UI and design expectations
+
+Create a professional, modern, responsive application.
+
+The storefront should look like a realistic e-commerce website.
+
+The admin dashboard should look like a professional SaaS administration panel.
+
+The SQL Practice section should resemble a developer database IDE.
+
+The Behaviour Controller should be easy to understand and operate.
+
+Provide clear navigation between the different sections.
+
+## 15. Documentation
+
+Create the following documentation:
+
+- README.md
+- ARCHITECTURE.md
+- DATABASE_SCHEMA.md
+- API_DOCUMENTATION.md
+- MCP_SETUP.md
+- DOCKER_SETUP.md
+- CLI_COMMANDS.md
+- QA_TRAINING_SCENARIOS.md
+- USER_PERSONAS.md
+- CONTRIBUTING.md
+
+Explain how to install, start, stop, configure, reset, and troubleshoot the application.
+
+Include sample API requests, SQL queries, MCP configuration, and automation scenarios.
+
+## 16. Development approach and execution rules
+
+IMPORTANT: Do not attempt to implement everything in one giant code-generation operation.
+
+Work incrementally.
+
+First, inspect the existing directory and identify whether it contains an existing project.
+
+Then:
+
+1. Propose the architecture.
+2. Create the project structure.
+3. Create Docker Compose and environment configuration.
+4. Implement the backend foundation.
+5. Implement database models and migrations.
+6. Implement seed data.
+7. Implement authentication and personas.
+8. Implement the customer storefront.
+9. Implement the admin dashboard.
+10. Implement REST APIs.
+11. Implement SQL Practice.
+12. Implement the Behaviour Controller.
+13. Implement CLI commands.
+14. Implement MCP.
+15. Implement automation examples.
+16. Complete documentation.
+
+After each phase:
+
+- Run the application.
+- Execute relevant tests.
+- Fix errors.
+- Verify that existing functionality still works.
+- Update documentation.
+
+Do not claim that a feature is complete without implementing and testing it.
+
+Use clean, maintainable code. Avoid unnecessary complexity and unnecessary dependencies.
+
+Do not hardcode secrets.
+
+Keep frontend, backend, database, and MCP responsibilities separated.
+
+If a requirement is ambiguous, choose a sensible engineering default and document your decision rather than repeatedly stopping to ask questions.
+
+## 17. Future deployment requirements
+
+Initially, the application must run locally.
+
+However, design it so that it can later be deployed on a Hostinger VPS.
+
+Consider:
+
+- Environment-specific configuration.
+- Docker-based deployment.
+- Production build for React.
+- Reverse proxy support through Nginx or Caddy.
+- HTTPS support.
+- Secure environment variables.
+- Database backup and restoration.
+- Persistent storage.
+- Application logging.
+- Health checks.
+- Resource-efficient deployment.
+
+The SQL playground, MCP administrative tools, and destructive training controls must not be publicly accessible without appropriate authentication and authorization.
+
+## 18. Final objective
+
+The final deliverable must be a fully functional QA Automation Training Playground.
+
+I should be able to clone or open the project, run:
+
+```bash
+make start
+```
+
+And immediately access the application.
+
+I should be able to:
+
+- Log in using predefined personas.
+- Explore a real e-commerce application.
+- Perform actual CRUD operations.
+- Test REST APIs.
+- Practice SQL.
+- Change application behaviour using CLI commands.
+- Simulate slow and unstable application conditions.
+- Reset the database.
+- Connect an AI agent using MCP.
+- Run automation against a clean environment.
+
+**Start by presenting the architecture and project structure. Then implement Phase 1. Do not skip phases, and do not generate placeholder implementations for features that are supposed to work.**

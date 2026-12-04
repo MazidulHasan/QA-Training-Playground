@@ -1,0 +1,22 @@
+Build it in phases:
+1. Phase 1 — Foundation
+   
+   Docker, PostgreSQL, FastAPI, React, database migrations, authentication and seed data.
+2. Phase 2 — Business application
+   
+   Customer storefront, products, cart, checkout, orders and admin dashboard.
+3. Phase 3 — API and SQL playground
+   
+   Complete API coverage, Swagger documentation, SQL editor and SQL feature toggle.
+4. Phase 4 — QA-specific features
+   
+   User personas, dynamic elements, slow mode, failure injection, database reset and test profiles.
+5. Phase 5 — MCP
+   
+   Separate MCP server, schema discovery, safe SQL tools and application-control tools.
+6. Phase 6 — Automation readiness
+   
+   Playwright examples, API test examples, seed fixtures, deterministic test scenarios and CI integration.
+7. Phase 7 — Documentation and deployment
+   
+   README, architecture documentation, API documentation, Docker deployment and Hostinger preparation.

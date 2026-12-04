@@ -1,0 +1,97 @@
+# QA Automation Training Playground: local stack.
+# Start with `make start` (which also creates .env). See docs/DOCKER_SETUP.md.
+name: ${COMPOSE_PROJECT_NAME:-qa-playground}
+
+x-db-connection: &db-connection
+  POSTGRES_HOST: postgres
+  POSTGRES_PORT: "5432"
+  POSTGRES_DB: ${POSTGRES_DB:-qa_playground}
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-qa_playground}
+      POSTGRES_USER: ${POSTGRES_SUPERUSER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_SUPERUSER_PASSWORD:?run make start to generate .env}
+      APP_DB_USER: ${APP_DB_USER:-qa_app}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?missing}
+      SQL_PRACTICE_DB_USER: ${SQL_PRACTICE_DB_USER:-qa_sql_practice}
+      SQL_PRACTICE_DB_PASSWORD: ${SQL_PRACTICE_DB_PASSWORD:?missing}
+      READONLY_DB_USER: ${READONLY_DB_USER:-qa_readonly}
+      READONLY_DB_PASSWORD: ${READONLY_DB_PASSWORD:?missing}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./infra/postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+    networks: [db_net]
+    # Not published to the host: only reachable on the internal db_net network.
+
+  backend:
+    build:
+      context: ./backend
+    image: qa-playground/backend:local
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      <<: *db-connection
+      ENVIRONMENT: ${ENVIRONMENT:-local}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      APP_DB_USER: ${APP_DB_USER:-qa_app}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD}
+      SQL_PRACTICE_DB_USER: ${SQL_PRACTICE_DB_USER:-qa_sql_practice}
+      SQL_PRACTICE_DB_PASSWORD: ${SQL_PRACTICE_DB_PASSWORD}
+      READONLY_DB_USER: ${READONLY_DB_USER:-qa_readonly}
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:?missing}
+      ACCESS_TOKEN_EXPIRE_MINUTES: ${ACCESS_TOKEN_EXPIRE_MINUTES:-30}
+      REFRESH_TOKEN_EXPIRE_DAYS: ${REFRESH_TOKEN_EXPIRE_DAYS:-7}
+      BCRYPT_ROUNDS: ${BCRYPT_ROUNDS:-10}
+      DEMO_USER_PASSWORD: ${DEMO_USER_PASSWORD:?missing}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?missing}
+      SHOW_DEMO_CREDENTIALS: ${SHOW_DEMO_CREDENTIALS:-true}
+      ALLOW_DESTRUCTIVE_OPERATIONS: ${ALLOW_DESTRUCTIVE_OPERATIONS:-false}
+      SEED_ON_STARTUP: ${SEED_ON_STARTUP:-true}
+      CORS_ORIGINS: ${CORS_ORIGINS:-}
+    ports:
+      - "127.0.0.1:${BACKEND_PORT:-8000}:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health/ready', timeout=4).status == 200 else 1)"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+    networks: [db_net, app_net]
+
+  frontend:
+    build:
+      context: ./frontend
+    image: qa-playground/frontend:local
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${FRONTEND_PORT:-8080}:8080"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/healthz"]
+      interval: 10s
+      timeout: 3s
+      retries: 6
+    networks: [app_net]
+
+networks:
+  # internal: containers on db_net cannot reach, or be reached from, the host or internet.
+  db_net:
+    internal: true
+  app_net: {}
+
+volumes:
+  postgres_data:

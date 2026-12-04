@@ -1,0 +1,28 @@
+[project]
+name = "qa-playground-backend"
+version = "1.0.0"
+description = "Backend API for the QA Automation Training Playground"
+requires-python = ">=3.12"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+
+[tool.ruff]
+line-length = 110
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]
+ignore = ["B008"]  # FastAPI dependency injection uses calls in defaults
+
+[tool.ruff.lint.per-file-ignores]
+"alembic/versions/*.py" = ["E501"]
+# Markdown tables in endpoint docstrings (rendered in Swagger UI)
+"app/api/v1/*.py" = ["E501"]
+# Exercise texts and SQL read better unwrapped
+"app/services/sql_exercises.py" = ["E501"]
+
+[tool.ruff.lint.isort]
+known-third-party = ["alembic"]
+known-first-party = ["app", "tests"]

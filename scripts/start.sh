@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# Builds images if needed, starts every service and waits until all are healthy.
+source "$(dirname "$0")/lib.sh"
+require_docker
+./scripts/ensure-env.sh
+
+info "Starting QA Automation Training Playground..."
+docker compose up -d --build --wait --wait-timeout 300 || {
+  warn "Not all services became healthy. Recent logs:"
+  docker compose logs --tail=40
+  fail "Start-up failed. See docs/DOCKER_SETUP.md#troubleshooting."
+}
+
+frontend_port="$(env_value FRONTEND_PORT 8080)"
+backend_port="$(env_value BACKEND_PORT 8000)"
+ok "All services are up."
+cat <<MSG
+
+  Storefront & UI   http://localhost:${frontend_port}
+  Swagger UI        http://localhost:${frontend_port}/docs   (also http://localhost:${backend_port}/docs)
+  REST API base     http://localhost:${backend_port}/api/v1
+
+  Demo login        standard_user / $(env_value DEMO_USER_PASSWORD)
+  Admin login       admin_user / $(env_value ADMIN_PASSWORD)
+
+MSG

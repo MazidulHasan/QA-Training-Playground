@@ -1,0 +1,221 @@
+Recommended technology stack
+Component	Technology	Reason
+Frontend	React + TypeScript	Realistic interactive application
+Backend	Python + FastAPI	API development and Python learning
+Database	PostgreSQL	Real-world relational database
+ORM	SQLAlchemy	Database operations
+Migrations	Alembic	Schema version management
+API documentation	OpenAPI / Swagger	API testing
+Authentication	JWT + RBAC	Authentication and authorization
+MCP	Python MCP SDK	AI-to-application/database interaction
+Containerization	Docker Compose	Reproducible environments
+Cache (optional)	Redis	Advanced performance scenarios
+Frontend automation	Playwright + JavaScript	Your primary teaching framework
+
+One important recommendation: Keep the training application and the AI orchestration/testing framework separate. The application should expose reliable interfaces that different AI tools can consume, rather than having AI logic embedded inside the business application.
+2. Features I would include
+I would use an e-commerce application as the business domain because it naturally covers CRUD, authentication, APIs, database relationships, transactions, and complex workflows.
+
+
+
+
+
+
+
+
+
+
+A. Customer storefront
+- Product listing, search, filters and sorting
+- Product details and reviews
+- Shopping cart and checkout
+- Address management
+- Orders, cancellation and returns
+- Inventory and stock validation
+
+
+
+
+
+
+
+
+
+
+
+
+
+B. Admin dashboard
+- User CRUD
+- Product and category CRUD
+- Inventory management
+- Order management
+- Payment status management
+- Reports and audit logs
+- Role and permission management
+
+
+
+
+
+
+
+
+
+
+
+
+
+C. SQL practice playground
+- SQL editor
+- SELECT, INSERT, UPDATE and DELETE practice
+- Table and relationship explorer
+- Query results in tabular format
+- SQL exercises
+- Database state verification
+
+
+
+
+
+
+
+
+
+
+
+
+
+D. API testing playground
+- Complete REST endpoints
+- GET, POST, PUT, PATCH and DELETE
+- Authentication and authorization
+- Pagination, sorting and filtering
+- Validation and error responses
+- Swagger documentation
+
+
+
+3. The special features that will make this project stand out
+These are the features I would prioritize because they turn a simple demo application into a serious QA training environment.
+Feature	Expected behaviour
+User personas	Different users produce different application behaviours
+Dynamic elements	Dynamic IDs, data, lists and UI states
+Slow mode	Configurable frontend/API/database latency
+Failure simulation	Random API failures, timeouts and intermittent errors
+SQL feature toggle	Enable/disable SQL playground globally
+Database reset	Restore deterministic seed data
+MCP	AI can discover schema and interact with permitted tools
+Docker	Recreate a clean testing environment
+Admin controls	Manage application behaviour without editing source code
+
+A. User personas
+
+Implement the following users:
+User	Expected behaviour
+standard_user	Normal application experience
+locked_out_user	Login blocked
+problem_user	Deliberately problematic UI/data behaviour
+performance_glitch_user	Slow responses
+error_user	Controlled errors in selected workflows
+visual_user	Visual inconsistencies
+admin_user	Full administrative access
+
+These personas should be implemented deliberately, not through random bugs.
+
+B. Application behaviour controller
+
+Create a dedicated admin-only control panel.
+
+It should allow you to configure:
+- Global slow mode.
+- API latency.
+- Random failure percentage.
+- Specific endpoint failure.
+- Network timeout simulation.
+- SQL playground availability.
+- Feature availability.
+- Test data reset.
+I would also expose these controls through CLI commands.
+
+C. Dynamic web elements
+
+Avoid making every element static.
+
+For example:
+- Product IDs should come from database records.
+- Order numbers should be generated.
+- Cart contents should change dynamically.
+- Pagination should depend on actual data.
+- Notifications should appear conditionally.
+- Some UI elements should be rendered based on user permissions.
+However, provide stable data-testid attributes as well. Realistic dynamic behaviour should not mean making automation unnecessarily unreliable.
+
+D. SQL playground security
+
+One important architectural decision: don't let students connect directly to the production-like application database with unrestricted SQL privileges.
+
+Use a dedicated SQL execution service and a restricted database role. Permit controlled CRUD exercises, validate statements, apply timeouts and row limits, and prevent destructive schema operations. Keep administrative database operations separate.
+
+Likewise, MCP should initially expose read-only schema discovery and querying. Add explicitly authorized write tools only in a disposable training environment.
+4. CLI commands — make this a first-class feature
+I would make the project manageable without opening the source code.
+
+Here is the command structure I recommend:
+Command	Purpose
+make start	Start the entire application
+make stop	Stop all services
+make restart	Restart all services
+make status	Show service health
+make sql-on	Enable SQL playground
+make sql-off	Disable SQL playground
+make slow-on	Enable application-wide latency
+make slow-off	Disable latency
+make chaos-on	Enable controlled intermittent failures
+make chaos-off	Disable failure simulation
+make reset-db	Reset and reseed database
+make clean	Stop services and remove local volumes
+make logs	View application logs
+
+Also support granular controls:
+make slow-on DELAY=2000
+make chaos-on FAILURE_RATE=20
+make api-slow ENDPOINT=/api/v1/products DELAY=3000
+make reset-db
+
+
+These should be backed by actual configuration in the backend, not just scripts that modify frontend behaviour.
+
+For repeatable training, I would also implement named environment profiles:
+- normal – standard application.
+- slow – slow application and API responses.
+- unstable – intermittent failures.
+- broken – selected intentionally defective workflows.
+- clean – deterministic test environment.
+5. MCP integration — particularly important for your AI orchestration goal
+I would make MCP a separate service.
+
+The MCP server should provide tools such as:
+MCP tool	Purpose
+get_database_schema	Discover database tables and relationships
+list_tables	List available tables
+execute_read_query	Execute safe SQL queries
+get_user_by_email	Find a user
+get_order_details	Retrieve an order
+get_product_inventory	Check inventory
+get_application_state	Check enabled application modes
+get_api_endpoints	Discover available API endpoints
+reset_test_database	Reset database with explicit authorization
+
+This opens up an interesting teaching scenario:
+
+A student could tell an AI agent:
+Analyze the checkout functionality. Explore the UI, discover the relevant APIs, understand the database relationships, create UI and API test cases, execute them, and verify the resulting database state.
+
+The agent could use:
+- Browser interaction for UI exploration.
+- API calls for backend validation.
+- MCP for database inspection.
+- Playwright for automation.
+- A separate orchestration layer for planning and execution.
+This is exactly the kind of workflow I would demonstrate in an advanced AI-in-QA class.

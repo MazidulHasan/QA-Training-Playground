@@ -1,0 +1,28 @@
+recommend building this as a modular, containerized application.
+QA Training Playground
+High-level system architecture
+Frontend — React + TypeScript
+
+Customer storefront · Admin dashboard · SQL playground · Login
+
+
+Backend — Python + FastAPI
+
+Authentication · Business logic · REST APIs · Feature flags · Fault injection
+
+
+PostgreSQL
+
+Users, products, orders, payments, inventory
+
+
+MCP Server
+
+Database tools, schema discovery, safe queries
+
+
+
+
+Docker Compose
+
+Frontend · API · Database · MCP · Optional Redis
