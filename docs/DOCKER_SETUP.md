@@ -46,7 +46,10 @@ https://docs.docker.com/engine/install/.
 * `db_net` is an **internal** network: PostgreSQL cannot be reached from the host or the internet.
 * Host ports are bound to `127.0.0.1`, so the stack is not exposed to your LAN.
 * Start-up order is enforced with health checks: `postgres` healthy → `backend` ready → `frontend` and `mcp-server`.
-* All services use `restart: unless-stopped`.
+* All services use `restart: unless-stopped` and rotated JSON logs (10 MB × 3 files locally,
+  × 5 on a server), so logs cannot fill the disk.
+* On a server, `docker-compose.prod.yml` adds a `caddy` service (ports 80/443, automatic
+  HTTPS) in front of `frontend`; see [DEPLOYMENT.md](DEPLOYMENT.md).
 
 ## 3. Configuration
 
@@ -79,6 +82,19 @@ make clean && make start   # remove everything including the volume, start from 
 ```
 
 Both produce identical data: ids, order numbers and timestamps are deterministic.
+
+To keep your own changes instead, take a snapshot and roll back to it later:
+
+```bash
+make backup                                   # backups/qa_playground-<UTC time>.dump
+make restore FILE=backups/<file>.dump         # asks you to type RESTORE
+```
+
+## 5. Server deployment
+
+The same images run on a VPS behind Caddy with HTTPS: `make env-prod`, set `DOMAIN` and
+`ACME_EMAIL`, `make deploy`. Step-by-step guide for Hostinger (or any Ubuntu server):
+[DEPLOYMENT.md](DEPLOYMENT.md).
 
 ## Troubleshooting
 

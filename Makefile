@@ -17,6 +17,7 @@ ENDPOINT ?=
 RATE ?=
 DEFECTS ?=
 PROFILE ?=
+FILE ?=
 
 # Runs a backend management command in the running backend container.
 BACKEND_CLI := $(COMPOSE) exec -T backend python -m app.cli
@@ -24,12 +25,13 @@ BACKEND_CLI := $(COMPOSE) exec -T backend python -m app.cli
 .PHONY: help env start stop restart status logs reset-db clean build test-backend psql psql-practice \
 	sql-on sql-off settings setting behaviour profile profile-normal profile-slow profile-unstable \
 	profile-broken profile-clean slow-on slow-off api-slow chaos-on chaos-off api-fail broken-on broken-off \
-	personas-on personas-off test-mcp test-all mcp-info mcp-logs automation-install test-e2e test-api test-ui 	test-postman fixtures fixtures-check
+	personas-on personas-off test-mcp test-all mcp-info mcp-logs automation-install test-e2e test-api test-ui \
+	test-postman fixtures fixtures-check backup restore env-prod deploy
 
 help: ## Show this help
 	@printf "\nQA Automation Training Playground\n\nUsage: make <command> [PARAM=value]\n\n"
 	@grep -hE '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-16s\033[0m %s\n", $$1, $$2}'
-	@printf "\nExamples:\n  make logs SERVICE=backend\n  make setting KEY=sql_practice.read_only VALUE=true\n  make slow-on DELAY=2000\n  make api-slow ENDPOINT=/api/v1/products DELAY=3000\n  make chaos-on FAILURE_RATE=20\n  make profile PROFILE=clean\n  make clean FORCE=1\n\n"
+	@printf "\nExamples:\n  make logs SERVICE=backend\n  make setting KEY=sql_practice.read_only VALUE=true\n  make slow-on DELAY=2000\n  make api-slow ENDPOINT=/api/v1/products DELAY=3000\n  make chaos-on FAILURE_RATE=20\n  make profile PROFILE=clean\n  make clean FORCE=1\n  make restore FILE=backups/qa_playground-20260101-020000.dump\n\n"
 
 env: ## Create .env with generated secrets (if missing)
 	@./scripts/ensure-env.sh
@@ -55,6 +57,19 @@ reset-db: ## Recreate the database and load the original seed data
 
 clean: ## Stop services and DELETE local volumes (asks for confirmation; FORCE=1 skips)
 	@./scripts/clean.sh
+
+backup: ## Dump the database to backups/ (keeps the newest BACKUP_KEEP dumps)
+	@bash ./scripts/backup-db.sh
+
+restore: ## Replace the database with a dump: make restore FILE=backups/<file>.dump [FORCE=1]
+	@FILE="$(FILE)" bash ./scripts/restore-db.sh
+
+env-prod: ## VPS: create .env from .env.production.example (then edit DOMAIN and ACME_EMAIL)
+	@if [ -f .env ]; then echo ".env already exists; edit it, or move it away first."; exit 1; fi
+	@ENV_TEMPLATE=production bash ./scripts/ensure-env.sh
+
+deploy: ## VPS: check .env, then build and start everything behind Caddy with HTTPS
+	@bash ./scripts/deploy.sh
 
 sql-on: ## Enable the SQL Practice section (UI and API)
 	@$(BACKEND_CLI) feature sql-practice on

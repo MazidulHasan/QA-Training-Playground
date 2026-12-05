@@ -8,8 +8,10 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 WORKDIR /app
 
 COPY requirements.txt requirements-dev.txt ./
-# Dev requirements are included so `make test-backend` can run inside the container.
-RUN pip install -r requirements-dev.txt
+# Dev requirements (pytest, ruff) are included by default so `make test-backend` can run inside the
+# container. The production overlay (docker-compose.prod.yml) builds with INSTALL_DEV=false.
+ARG INSTALL_DEV=true
+RUN if [ "$INSTALL_DEV" = "true" ]; then pip install -r requirements-dev.txt;     else pip install -r requirements.txt; fi
 
 COPY . .
 

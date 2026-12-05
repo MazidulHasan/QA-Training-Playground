@@ -27,6 +27,22 @@ jobs:
           pip install ruff==0.17.6
           ruff check backend mcp-server
           ruff format --check backend mcp-server
+      - name: Production configuration (compose overlay, Caddyfile, env templates)
+        env:
+          DOMAIN: ci.example.test
+          ACME_EMAIL: ci@example.test
+        run: |
+          docker compose --env-file .env.production.example \
+            -f docker-compose.yml -f docker-compose.prod.yml config --quiet
+          docker run --rm -e DOMAIN -e ACME_EMAIL \
+            -v "$PWD/infra/caddy/Caddyfile:/etc/caddy/Caddyfile:ro" caddy:2-alpine \
+            caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
+          missing="$(comm -23 <(grep -oE '^[A-Z][A-Z0-9_]*=' .env.example | sort) \
+                              <(grep -oE '^[A-Z][A-Z0-9_]*=' .env.production.example | sort))"
+          if [ -n "$missing" ]; then
+            echo "Keys missing from .env.production.example: $missing"; exit 1
+          fi
+          for script in scripts/*.sh; do bash -n "$script"; done
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -56,6 +72,12 @@ jobs:
 
       - name: MCP server tests
         run: make test-mcp
+
+      - name: Backup and restore
+        run: |
+          make backup
+          make restore FILE="$(ls -t backups/*.dump | head -1)" FORCE=1
+          curl -fsS http://localhost:8080/api/v1/health/ready
 
       - name: Seed fixtures are up to date
         run: make fixtures-check

@@ -4,15 +4,15 @@ A realistic, locally runnable e-commerce application built for teaching QA autom
 UI, API and database testing, personas with deliberate behaviours, configurable
 slowness and failures, a SQL practice IDE, and an MCP server for AI agents.
 
-> **Build status: Phase 6 of 7 (automation readiness) is complete.** The storefront
+> **Build status: all 7 phases are complete.** The storefront
 > (catalogue, search, filters, cart, checkout, orders, cancellations, returns, reviews,
 > account, addresses, notifications), the admin back office (dashboard, products,
 > categories, inventory, orders, returns, users, reviews, payments, audit log, settings),
 > the full REST API with Swagger docs, the SQL Practice IDE, the persona behaviours, the
 > Behaviour Controller (slow / unstable / broken / clean profiles), the Test Lab and the
 > MCP server for AI agents work end to end, with example Playwright and Postman suites and
-> GitHub Actions CI. Deployment documentation arrives in Phase 7. See the
-> [phase roadmap](docs/ARCHITECTURE.md#phase-roadmap).
+> GitHub Actions CI, and a production setup for a VPS (Caddy with automatic HTTPS, backups).
+> See the [phase roadmap](docs/ARCHITECTURE.md#phase-roadmap).
 
 ## Quick start
 
@@ -166,11 +166,29 @@ make stop       # stop everything, keep data
 make restart
 make reset-db   # back to the original seed data
 make clean      # stop and delete volumes (asks first)
+make backup    # dump the database to backups/ (make restore FILE=... rolls back)
 make sql-on     # enable SQL Practice (make sql-off disables it)
 make help       # list every command
 ```
 
-Full reference: [docs/CLI_COMMANDS.md](docs/CLI_COMMANDS.md).
+Full reference: [docs/CLI_COMMANDS.md](docs/CLI_COMMANDS.md). Something not working? `make status`,
+then the troubleshooting tables in [docs/DOCKER_SETUP.md](docs/DOCKER_SETUP.md#troubleshooting)
+(local) and [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md#10-troubleshooting) (server).
+
+## Deploy to a server
+
+Run the playground for a class on a Hostinger VPS (or any Ubuntu server) at
+`https://playground.yourdomain.com`:
+
+```bash
+make env-prod     # .env with generated secrets and passwords; then set DOMAIN and ACME_EMAIL
+make deploy       # checks the settings, builds, starts behind Caddy with automatic HTTPS
+```
+
+Only HTTPS is public; the database is never exposed, demo passwords are hidden, admin
+features need the admin login, and MCP is reached through an SSH tunnel unless you publish it.
+Server preparation, DNS, backups, cron jobs and troubleshooting:
+[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
 ## Project layout
 
@@ -181,6 +199,7 @@ mcp-server/       MCP server for AI agents (official Python SDK), with its tests
 automation/       Example Playwright (UI, API, database) and Postman suites, seed fixtures
 .github/workflows CI: lint, build, then every suite against the Docker stack
 infra/postgres/   Database role bootstrap (least-privilege roles)
+infra/caddy/      Reverse proxy with automatic HTTPS for server deployments
 scripts/          Shell scripts behind the Makefile
 docs/             Architecture, schema, Docker and CLI documentation
 ProjectBuilder/   The original project brief
@@ -192,11 +211,13 @@ ProjectBuilder/   The original project brief
 * [API reference and conventions](docs/API_DOCUMENTATION.md)
 * [Database schema](docs/DATABASE_SCHEMA.md)
 * [Docker setup and troubleshooting](docs/DOCKER_SETUP.md)
+* [Deployment to a VPS (Hostinger), backups and operations](docs/DEPLOYMENT.md)
 * [CLI commands](docs/CLI_COMMANDS.md)
 * [User personas, behaviour modes and defects](docs/USER_PERSONAS.md)
 * [MCP server setup for AI agents](docs/MCP_SETUP.md)
 * [QA training scenarios](docs/QA_TRAINING_SCENARIOS.md) and the [automation examples](automation/README.md)
 * [Development without Docker](docs/DEVELOPMENT.md)
+* [Contributing](CONTRIBUTING.md)
 
 ## Running the tests
 

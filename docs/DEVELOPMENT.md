@@ -61,6 +61,9 @@ Set `VITE_API_PROXY_TARGET` to proxy to a different backend.
 ```bash
 cd backend
 alembic revision --autogenerate -m "describe the change"
-# Review the generated file: autogenerate does not detect standalone sequences.
+# Review the generated file: autogenerate does not detect standalone sequences, and it adds an
+# op.drop_table_comment(...) for every table (comments live in the migrations): delete those.
 python -m app.cli migrate
 ```
+
+With Docker only, see [CONTRIBUTING.md](../CONTRIBUTING.md#database-migrations).

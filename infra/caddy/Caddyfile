@@ -1,0 +1,42 @@
+# Public entry point for a VPS deployment (docker-compose.prod.yml).
+# Caddy obtains and renews the HTTPS certificate for $DOMAIN automatically (Let's Encrypt),
+# redirects HTTP to HTTPS and forwards everything to the frontend container, whose nginx
+# serves the React build and proxies /api, /docs, /redoc and /openapi.json to the backend.
+{
+	email {$ACME_EMAIL}
+}
+
+{$DOMAIN} {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		-Server
+	}
+
+	request_body {
+		max_size 4MB
+	}
+
+	# The MCP endpoint is only published when MCP_PUBLIC=true. It still requires an MCP bearer
+	# token. Default: reach it through an SSH tunnel instead (docs/DEPLOYMENT.md).
+	@mcp_enabled {
+		path /mcp /mcp/*
+		expression `"{$MCP_PUBLIC:false}" == "true"`
+	}
+
+	route {
+		reverse_proxy @mcp_enabled mcp-server:8765 {
+			# Streamable HTTP keeps responses open (server-sent events).
+			flush_interval -1
+		}
+		respond /mcp* "MCP is not exposed on this server." 404
+		reverse_proxy frontend:8080
+	}
+
+	# JSON access log on stdout (`make logs SERVICE=caddy`). Authorization headers are redacted by Caddy.
+	log {
+		output stdout
+		format json
+	}
+}

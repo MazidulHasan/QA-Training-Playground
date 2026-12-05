@@ -80,7 +80,7 @@ erDiagram
 |---|---|---|
 | `notifications` | `user_id`, `type`, `title`, `message`, `link`, `is_read`, `read_at` | |
 | `audit_logs` | `actor_user_id`, `actor_username` (snapshot), `action`, `entity_type`, `entity_id`, `details` (JSONB), `ip_address`, `request_id` | Logins, failed logins, registrations, token refreshes and logouts are recorded. `request_id` matches the `X-Request-ID` response header. |
-| `application_settings` | `key` (PK), `value` (JSONB), `category`, `description`, `is_public`, `updated_by_id` | Feature flags, SQL Practice limits, store rules and behaviour configuration. Public keys are served by `GET /api/v1/config/public`. Change them with `make setting` or Admin › Settings. |
+| `application_settings` | `key` (PK), `value` (JSONB), `category`, `description`, `is_public`, `updated_by_id` | Feature flags, SQL Practice limits, store rules and the Behaviour Controller (`behaviour.mode`, `behaviour.slow`, `behaviour.chaos`, `behaviour.broken`, `behaviour.personas`). Public keys are served by `GET /api/v1/config/public`. Change them with `make setting` or Admin › Settings. |
 | `sql_query_history` | `user_id`, `sql`, `statement_type`, `status`, `rows_returned`, `rows_affected`, `duration_ms`, `committed`, `error_code`, `error_message`, `created_at` | Statements run in SQL Practice, newest 200 per user. Hidden from the practice role itself. |
 
 Every table carries a `COMMENT`, which the SQL Practice table explorer shows
@@ -95,6 +95,19 @@ Every table carries a `COMMENT`, which the SQL Practice table explorer shows
 | `qa_readonly` | `SELECT` on everything except secrets | Any write (`default_transaction_read_only = on`) |
 
 `PUBLIC` has no `CONNECT` or `TEMPORARY` privilege on the database; only the roles above can connect.
+
+## Backup and restore
+
+```bash
+make backup                                  # backups/qa_playground-<UTC time>.dump
+make restore FILE=backups/<file>.dump        # replaces the database (asks first)
+make reset-db                                # back to the original seed instead
+```
+
+Dumps are `pg_dump` custom-format archives that include the database owner and the `CONNECT`
+grants; table grants for the restricted roles are part of the dump as well. The roles themselves
+are cluster-wide and created by `infra/postgres/init/01-create-roles.sh`. Details:
+[DEPLOYMENT.md](DEPLOYMENT.md#8-backup-and-restore).
 
 ## Seed data at a glance
 

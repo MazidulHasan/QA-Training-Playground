@@ -138,7 +138,16 @@ All in `.env` (see `.env.example`); restart with `make restart` after a change.
 | `MCP_MAX_ROWS` | `200` | Upper limit for `execute_read_query` (1-1000). |
 | `MCP_QUERY_TIMEOUT_MS` | `5000` | Statement timeout for every query (100-30000). |
 | `MCP_BACKEND_ADMIN_USERNAME` | `admin_user` | Back-office account used by the administrative tools (its password is `ADMIN_PASSWORD`). |
-| `MCP_ALLOWED_HOSTS` | (empty) | Extra `Host` values, e.g. `qa.example.com:*` behind a reverse proxy. |
+| `MCP_ALLOWED_HOSTS` | (empty; `DOMAIN` on a server) | Extra `Host` values, e.g. `qa.example.com` behind a reverse proxy (`qa.example.com:*` with an explicit port). |
+| `MCP_PUBLIC` | `false` | Server deployments only: `true` publishes `https://<DOMAIN>/mcp` through Caddy. |
+
+### On a server
+
+On a VPS deployment the MCP port stays on the server's `127.0.0.1`. Open an SSH tunnel
+(`ssh -N -L 8765:127.0.0.1:8765 <user>@<server>`) and use the commands above unchanged, with
+the tokens from the server's `.env`; or set `MCP_PUBLIC=true` to serve it at
+`https://<domain>/mcp`. Administrative tools are always off when `ENVIRONMENT=production`.
+See [DEPLOYMENT.md](DEPLOYMENT.md#9-ai-agents-mcp-on-the-server).
 
 ## 6. Try it: a prompt for your agent
 

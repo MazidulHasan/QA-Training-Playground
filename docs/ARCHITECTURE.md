@@ -2,7 +2,7 @@
 
 This document describes how the playground is put together and why. It is updated at the end of every build phase.
 
-> **Build status:** Phases 1 (Foundation), 2 (Business application), 3 (API and SQL Practice), 4 (QA features: personas, Behaviour Controller, Test Lab), 5 (MCP server) and 6 (automation readiness) are complete. See [Phase roadmap](#phase-roadmap) for what exists today and what is still to come.
+> **Build status:** Phases 1 (Foundation), 2 (Business application), 3 (API and SQL Practice), 4 (QA features: personas, Behaviour Controller, Test Lab), 5 (MCP server), 6 (automation readiness) and 7 (documentation and deployment) are complete. See [Phase roadmap](#phase-roadmap).
 
 ## 1. System overview
 
@@ -33,6 +33,7 @@ This document describes how the playground is put together and why. It is update
 | `backend`    | FastAPI application: authentication, RBAC, all business rules, REST API, Swagger, behaviour simulation, SQL practice execution. Runs migrations and seeding on start-up. | `127.0.0.1:8000` (for direct API testing) |
 | `postgres`   | PostgreSQL 16. Only reachable on the internal `db_net` network. | not exposed |
 | `mcp-server` | Python MCP server (official SDK) for AI agents: schema discovery and read-only SQL as `qa_readonly`, application tools, and administrative tools that call the backend API. Token-protected. See [section 12](#12-mcp-server). | `127.0.0.1:8765` |
+| `caddy`      | Server deployments only (`docker-compose.prod.yml`): TLS termination with automatic Let's Encrypt certificates, HSTS, compression, access log; forwards to `frontend` and, if `MCP_PUBLIC=true`, `/mcp` to `mcp-server`. See [section 7](#7-deployment-hostinger-vps). | `:80`, `:443` (public) |
 | `redis`      | Not used. Phase 4 did not need it: behaviour settings are cached in-process for one second (see [section 11](#11-behaviour-controller)). | not exposed |
 
 ## 2. Key design decisions
@@ -126,9 +127,27 @@ not depend on list order, and status badges expose the raw value as `data-status
 5. A service function applies business rules inside one transaction.
 6. The access log line is written: request id, user id, method, path, status and duration.
 
-## 7. Deployment path (Hostinger VPS)
+## 7. Deployment (Hostinger VPS)
 
-The same images run in production. Planned in Phase 7: a `docker-compose.prod.yml` override with Caddy for automatic HTTPS, no host port for the backend, `ENVIRONMENT=production`, demo credentials hidden, SQL Practice, MCP admin tools and destructive operations disabled unless explicitly enabled, and `pg_dump`-based backup and restore targets.
+The same images run on a server, with a production overlay. Guide: [DEPLOYMENT.md](DEPLOYMENT.md).
+
+| Concern | How it is handled |
+|---|---|
+| Configuration per environment | `.env.production.example` → `.env` (`make env-prod`). It sets `COMPOSE_FILE=docker-compose.yml:docker-compose.prod.yml`, so every `make` target and `docker compose` command uses the overlay without extra flags. |
+| HTTPS and reverse proxy | Caddy (`infra/caddy/Caddyfile`): automatic Let's Encrypt certificate for `DOMAIN`, HTTP→HTTPS redirect, HSTS, `Server` header removed, 4 MB body limit. nginx in `frontend` keeps the forwarded `https` scheme for the backend. |
+| Exposure | Only Caddy publishes ports on all interfaces. Frontend, backend and MCP stay on `127.0.0.1`; PostgreSQL has no port. `/mcp` is routed only when `MCP_PUBLIC=true` (bearer token still required, domain added to the MCP host allow-list); otherwise MCP is reached through an SSH tunnel. |
+| Secrets | Generated per server; `make deploy` refuses example domains, default passwords and `ENVIRONMENT=local`. Demo credentials are hidden on the login page. |
+| Environment modes | `training` (default on a server): every feature, behind logins and permissions. `production`: SQL Practice, database reset and MCP administrative tools are switched off in code, whatever the other settings say. |
+| Production build | React is always served as a static production build by nginx. Python images are built with `INSTALL_DEV=false` (no pytest or ruff). |
+| Backups and persistence | `make backup` / `make restore` (`pg_dump` custom format with owner and grants; safety backup before every restore; retention `BACKUP_KEEP`). Volumes: `postgres_data`, `caddy_data` (certificates). |
+| Logging and health | JSON-file logs rotated by Docker; Caddy JSON access log with credentials redacted; health checks on every service; `restart: unless-stopped`. |
+| Resources | Memory limits: postgres 768 MB, backend 512 MB, MCP 256 MB, Caddy 128 MB, frontend 64 MB. Measured at idle: about 250 MB in total. One uvicorn worker by design (in-process behaviour state, repeatable seeded chaos). |
+
+**Decision:** the server template uses `ENVIRONMENT=training`, not `production`. The point of
+a hosted playground is that students can practise SQL writes, behaviour modes and resets; the
+brief's requirement that these "must not be publicly accessible without appropriate
+authentication and authorization" is met by logins and permissions. `production` remains one
+setting away for a locked-down showcase.
 
 ## 8. Business rules
 
@@ -268,4 +287,4 @@ Setup, tools and the security model in detail: [MCP_SETUP.md](MCP_SETUP.md).
 | 4 | Persona behaviours, Behaviour Controller (slow / unstable / broken / clean), profiles, CLI controls, database reset API, Test Lab | ✅ Done |
 | 5 | MCP server: database, application and administrative tools, token auth, stdio + HTTP | ✅ Done |
 | 6 | Automation examples (Playwright JS: API, UI, database, behaviour; Postman collection), seed fixtures, CI (GitHub Actions) | ✅ Done |
-| 7 | Documentation set and VPS deployment | ⏳ |
+| 7 | Documentation set (CONTRIBUTING, DEPLOYMENT), production overlay with Caddy/HTTPS, deploy preflight, backup and restore | ✅ Done |

@@ -2,6 +2,13 @@
 # Start with `make start` (which also creates .env). See docs/DOCKER_SETUP.md.
 name: ${COMPOSE_PROJECT_NAME:-qa-playground}
 
+# Rotated JSON logs for every service: `docker compose logs` keeps working, the disk does not fill up.
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
 x-db-connection: &db-connection
   POSTGRES_HOST: postgres
   POSTGRES_PORT: "5432"
@@ -11,6 +18,7 @@ services:
   postgres:
     image: postgres:16-alpine
     restart: unless-stopped
+    logging: *logging
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-qa_playground}
       POSTGRES_USER: ${POSTGRES_SUPERUSER:-postgres}
@@ -38,6 +46,7 @@ services:
       context: ./backend
     image: qa-playground/backend:local
     restart: unless-stopped
+    logging: *logging
     depends_on:
       postgres:
         condition: service_healthy
@@ -75,6 +84,7 @@ services:
       context: ./frontend
     image: qa-playground/frontend:local
     restart: unless-stopped
+    logging: *logging
     depends_on:
       backend:
         condition: service_healthy
@@ -92,6 +102,7 @@ services:
       context: ./mcp-server
     image: qa-playground/mcp-server:local
     restart: unless-stopped
+    logging: *logging
     depends_on:
       backend:
         condition: service_healthy

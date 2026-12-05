@@ -2,7 +2,7 @@
 
 All commands run from the project root. `make help` prints this list.
 
-## Available now
+## Everyday and maintenance
 
 | Command | What it does |
 |---|---|
@@ -13,6 +13,8 @@ All commands run from the project root. `make help` prints this list.
 | `make logs` | Follows logs of all services. `make logs SERVICE=backend` for one service. |
 | `make reset-db` | Drops all data, re-runs migrations, re-applies role grants and loads the original seed data, which also resets every setting (behaviour mode `normal`). Requires running services. Also available as **Admin › Behaviour › Reset database** and `POST /api/v1/admin/behaviour/reset-database`. |
 | `make clean` | Stops services and **deletes the database volume** after typing `yes`. `make clean FORCE=1` skips the prompt. |
+| `make backup` | Writes `backups/<db>-<UTC time>.dump` (`pg_dump` custom format, `chmod 600`) and keeps the newest `BACKUP_KEEP` (14). Safe while running. |
+| `make restore FILE=backups/<file>.dump` | Replaces the database with a dump after you type `RESTORE` (`FORCE=1` skips). Takes a safety backup first, stops the backend and MCP server, recreates the database with its owner and grants, starts them again. |
 | `make build` | Rebuilds the images without starting them. |
 | `make test-backend` | Runs the backend pytest suite inside the backend container (uses the separate `qa_playground_test` database). |
 | `make test-mcp` | Runs the MCP server tests inside the `mcp-server` container, against the running stack. Read-only except for behaviour settings, which are restored. |
@@ -31,6 +33,16 @@ All commands run from the project root. `make help` prints this list.
 | `make sql-off` | Disables SQL Practice: the link disappears, `/sql` shows a "disabled" page and the API returns `403 FEATURE_DISABLED`. |
 | `make settings` | Lists every runtime setting and feature flag with its current value; changed values are marked. |
 | `make setting KEY=… VALUE=…` | Changes one setting. `VALUE` is JSON: `make setting KEY=sql_practice.read_only VALUE=true`, `make setting KEY=sql_practice.max_rows VALUE=200`. Invalid values are rejected with the reason. |
+
+## Deployment (VPS)
+
+| Command | What it does |
+|---|---|
+| `make env-prod` | Creates `.env` from `.env.production.example`: random secrets, short random passwords, `ENVIRONMENT=training`, demo credentials hidden, production overlay on (`COMPOSE_FILE`). Refuses to overwrite an existing `.env`. |
+| `make deploy` | Checks `.env` (real `DOMAIN` and `ACME_EMAIL`, no default passwords, server `ENVIRONMENT`), then builds and starts everything behind Caddy with HTTPS. Use it for updates too: `make backup && git pull && make deploy`. |
+
+With the production `.env`, every other command (`make status`, `make logs SERVICE=caddy`,
+`make reset-db`, …) works unchanged. Guide: [DEPLOYMENT.md](DEPLOYMENT.md).
 
 ## Behaviour Controller
 
