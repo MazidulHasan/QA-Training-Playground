@@ -1,0 +1,20 @@
+{
+  "mcpServers": {
+    "qa-playground": {
+      "command": "docker",
+      "args": [
+        "compose",
+        "-f",
+        "C:/path/to/QA-Training-Playground/docker-compose.yml",
+        "exec",
+        "-T",
+        "mcp-server",
+        "python",
+        "-m",
+        "qa_mcp",
+        "--transport",
+        "stdio"
+      ]
+    }
+  }
+}

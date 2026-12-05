@@ -1,0 +1,20 @@
+{
+  "name": "qa-playground-automation",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Example UI, API and database automation for the QA Automation Training Playground",
+  "type": "module",
+  "scripts": {
+    "test": "playwright test",
+    "test:api": "playwright test --project=api",
+    "test:ui": "playwright test --project=ui",
+    "test:behaviour": "playwright test --project=behaviour",
+    "test:headed": "playwright test --project=ui --headed",
+    "report": "playwright show-report",
+    "postman": "node postman/run.js"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.2",
+    "newman": "6.2.3"
+  }
+}

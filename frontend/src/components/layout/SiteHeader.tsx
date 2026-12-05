@@ -4,6 +4,7 @@ import {
   BookOpen,
   ChevronDown,
   Database,
+  FlaskConical,
   LayoutDashboard,
   LogOut,
   Package,
@@ -13,7 +14,7 @@ import {
   ShoppingCart,
   UserRound,
 } from "lucide-react";
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link, NavLink, useNavigate, useSearchParams } from "react-router";
 import { toast } from "sonner";
 
@@ -28,13 +29,14 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { useUiDefect } from "@/hooks/useBehaviour";
 import { useCart } from "@/hooks/useCart";
 import { useFeatureFlag } from "@/hooks/usePublicConfig";
 import { cn } from "@/lib/utils";
 
 const navLinkClass = ({ isActive }: { isActive: boolean }) =>
   cn(
-    "rounded-md px-3 py-2 text-sm font-medium transition-colors",
+    "rounded-md px-3 py-2 text-sm font-medium whitespace-nowrap transition-colors",
     isActive ? "bg-primary-soft text-primary" : "text-slate-600 hover:text-foreground",
   );
 
@@ -86,6 +88,11 @@ export function SiteHeader() {
   const { status, user, logout, hasPermission } = useAuth();
   const navigate = useNavigate();
   const { data: cart } = useCart();
+  // ui_cart_badge_stale defect: the badge keeps the count it had when the page loaded.
+  const staleBadge = useUiDefect("ui_cart_badge_stale");
+  const firstCount = useRef<number | null>(null);
+  if (cart && firstCount.current === null) firstCount.current = cart.item_count;
+  const cartCount = (staleBadge ? firstCount.current : cart?.item_count) ?? 0;
   const { data: unread } = useQuery({
     queryKey: ["notifications", "unread-count"],
     queryFn: accountApi.unreadCount,
@@ -128,11 +135,21 @@ export function SiteHeader() {
               <span className="sm:hidden">SQL</span>
             </NavLink>
           )}
+          <NavLink
+            to="/lab"
+            className={(state) => cn(navLinkClass(state), "hidden items-center gap-1.5 md:flex")}
+            aria-label="Test Lab"
+            title="Test Lab"
+            data-testid="nav-lab"
+          >
+            <FlaskConical className="size-4" aria-hidden />
+            <span className="hidden xl:inline">Test Lab</span>
+          </NavLink>
           <a
             href="/docs"
             target="_blank"
             rel="noreferrer"
-            className="hidden items-center gap-1.5 rounded-md px-3 py-2 text-sm font-medium text-slate-600 hover:text-foreground md:flex"
+            className="hidden items-center gap-1.5 rounded-md px-3 py-2 text-sm font-medium whitespace-nowrap text-slate-600 hover:text-foreground md:flex"
             data-testid="nav-api-docs"
           >
             <BookOpen className="size-4" aria-hidden />
@@ -145,9 +162,9 @@ export function SiteHeader() {
         <div className="ml-auto flex items-center gap-1 md:ml-0">
           {isShopper && (
             <Button variant="ghost" size="icon" asChild className="relative">
-              <Link to="/cart" aria-label={`Cart, ${cart?.item_count ?? 0} items`} data-testid="header-cart">
+              <Link to="/cart" aria-label={`Cart, ${cartCount} items`} data-testid="header-cart">
                 <ShoppingCart className="size-5!" />
-                <CountBadge count={cart?.item_count ?? 0} testId="header-cart-count" />
+                <CountBadge count={cartCount} testId="header-cart-count" />
               </Link>
             </Button>
           )}

@@ -5,6 +5,7 @@ import type { ProductSummary } from "@/api/types";
 import { useAuth } from "@/auth/AuthProvider";
 import { Button } from "@/components/ui/button";
 import { Stars } from "@/components/ui/rating";
+import { usePersonaBehaviour, useUiDefect } from "@/hooks/useBehaviour";
 import { useCartMutations } from "@/hooks/useCart";
 import { formatMoney } from "@/lib/format";
 import { ProductImage } from "./ProductImage";
@@ -16,6 +17,11 @@ export function ProductCard({ product }: { product: ProductSummary }) {
   const location = useLocation();
   const outOfStock = product.stock_status === "out_of_stock";
   const adding = add.isPending && add.variables?.productId === product.id;
+  // Training behaviours (Behaviour Controller): see docs/USER_PERSONAS.md.
+  const wrongLink = usePersonaBehaviour("problem_user");
+  const roundPrices = useUiDefect("ui_price_rounding");
+  const detailUrl = `/products/${wrongLink ? product.id + 1 : product.id}`;
+  const shownPrice = (value: number) => formatMoney(roundPrices ? Math.floor(value) : value);
 
   function addToCart() {
     if (status !== "authenticated") {
@@ -31,7 +37,7 @@ export function ProductCard({ product }: { product: ProductSummary }) {
       data-testid={`product-card-${product.sku}`}
       data-product-id={product.id}
     >
-      <Link to={`/products/${product.id}`} className="relative block overflow-hidden" data-testid="product-card-image-link">
+      <Link to={detailUrl} className="relative block overflow-hidden" data-testid="product-card-image-link">
         <ProductImage
           name={product.name}
           categorySlugs={product.categories.map((c) => c.slug)}
@@ -57,7 +63,7 @@ export function ProductCard({ product }: { product: ProductSummary }) {
       <div className="flex flex-1 flex-col gap-2 p-4">
         {product.brand && <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">{product.brand}</p>}
         <Link
-          to={`/products/${product.id}`}
+          to={detailUrl}
           className="line-clamp-2 font-medium leading-snug hover:text-primary"
           data-testid="product-card-name"
         >
@@ -75,11 +81,11 @@ export function ProductCard({ product }: { product: ProductSummary }) {
         </div>
         <div className="mt-auto flex items-baseline gap-2 pt-1">
           <span className="text-lg font-bold" data-testid="product-card-price">
-            {formatMoney(product.price)}
+            {shownPrice(product.price)}
           </span>
           {product.compare_at_price && (
             <span className="text-sm text-muted-foreground line-through" data-testid="product-card-compare-price">
-              {formatMoney(product.compare_at_price)}
+              {shownPrice(product.compare_at_price)}
             </span>
           )}
         </div>

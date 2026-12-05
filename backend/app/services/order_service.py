@@ -33,6 +33,7 @@ from app.models.enums import (
     OrderStatus,
     PaymentMethod,
     PaymentStatus,
+    Persona,
     ReturnStatus,
 )
 from app.schemas.order import (
@@ -45,7 +46,13 @@ from app.schemas.order import (
     ReturnOut,
     ShippingAddress,
 )
-from app.services import audit_service, cart_service, notification_service, payment_gateway
+from app.services import (
+    audit_service,
+    behaviour_service,
+    cart_service,
+    notification_service,
+    payment_gateway,
+)
 from app.services.auth_service import ClientInfo
 from app.services.settings_service import get_setting
 
@@ -210,6 +217,12 @@ def checkout(
     # Validate the card format before taking any locks.
     if data.payment.method == PaymentMethod.CARD:
         payment_gateway.validate_card(data.payment.card)
+        if behaviour_service.persona_active(user, Persona.ERROR, "card_gateway_error"):
+            raise AppError(
+                "The payment provider could not be reached. Please try again later.",
+                code="PAYMENT_GATEWAY_ERROR",
+                status_code=502,
+            )
     shipping = _shipping_snapshot(db, user, data)
 
     cart = cart_service.get_active_cart(db, user, lock=True)
@@ -402,7 +415,7 @@ def _restore_stock(db: Session, order: Order) -> None:
 
 
 def _cancel(db: Session, order: Order, reason: str, actor: User) -> None:
-    if order.status in STOCK_HELD:
+    if order.status in STOCK_HELD and not behaviour_service.defect_active("cancel_keeps_stock"):
         _restore_stock(db, order)
     now = datetime.now(UTC)
     for payment in order.payments:

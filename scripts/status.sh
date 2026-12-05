@@ -9,6 +9,7 @@ echo
 
 frontend_port="$(env_value FRONTEND_PORT 8080)"
 backend_port="$(env_value BACKEND_PORT 8000)"
+mcp_port="$(env_value MCP_PORT 8765)"
 info "Health checks"
 check() {
   local label="$1" url="$2" code
@@ -19,6 +20,7 @@ check "Frontend      " "http://localhost:${frontend_port}/healthz"
 check "Backend API   " "http://localhost:${backend_port}/api/v1/health"
 check "DB + schema   " "http://localhost:${backend_port}/api/v1/health/ready"
 check "Proxy → API   " "http://localhost:${frontend_port}/api/v1/health"
+check "MCP server    " "http://localhost:${mcp_port}/healthz"
 
 if backend_running; then
   echo

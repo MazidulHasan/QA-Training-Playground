@@ -2,7 +2,7 @@
 
 This document describes how the playground is put together and why. It is updated at the end of every build phase.
 
-> **Build status:** Phases 1 (Foundation), 2 (Business application) and 3 (API and SQL Practice) are complete. See [Phase roadmap](#phase-roadmap) for what exists today and what is still to come.
+> **Build status:** Phases 1 (Foundation), 2 (Business application), 3 (API and SQL Practice), 4 (QA features: personas, Behaviour Controller, Test Lab), 5 (MCP server) and 6 (automation readiness) are complete. See [Phase roadmap](#phase-roadmap) for what exists today and what is still to come.
 
 ## 1. System overview
 
@@ -18,12 +18,12 @@ This document describes how the playground is put together and why. It is update
                          │  feature flags · behaviour simulation        │
                          │  SQL practice executor (restricted role)     │
                          └───────────────────────┬──────────────────────┘
-                                                 │ db_net (internal, no host access)
-  AI agents (Claude Code ┌──────────────────┐    ▼
+                            ▲ admin tools (REST) │ db_net (internal, no host access)
+  AI agents (Claude Code ┌──┴───────────────┐    ▼
   and other MCP clients) │  mcp-server      │  ┌─────────────────────────┐
-  ─────────────────────► │  (Phase 5)       │─►│  postgres 16            │
-                         └──────────────────┘  │  qa_app / qa_sql_practice│
-                                               │  / qa_readonly roles     │
+  ─────────────────────► │  (MCP :8765)     │─►│  postgres 16            │
+   Bearer token          │  read-only SQL   │  │  qa_app / qa_sql_practice│
+                         └──────────────────┘  │  / qa_readonly roles     │
                                                └─────────────────────────┘
 ```
 
@@ -32,8 +32,8 @@ This document describes how the playground is put together and why. It is update
 | `frontend`   | Production React build served by nginx; proxies `/api`, `/docs`, `/redoc`, `/openapi.json` to the backend so the browser talks to a single origin. | `127.0.0.1:8080` |
 | `backend`    | FastAPI application: authentication, RBAC, all business rules, REST API, Swagger, behaviour simulation, SQL practice execution. Runs migrations and seeding on start-up. | `127.0.0.1:8000` (for direct API testing) |
 | `postgres`   | PostgreSQL 16. Only reachable on the internal `db_net` network. | not exposed |
-| `mcp-server` | (Phase 5) Separate Python MCP server for AI agents. | (Phase 5) |
-| `redis`      | Optional, (Phase 4) only if a feature needs it. The settings table is the source of truth, so Redis is not required for correctness. | not exposed |
+| `mcp-server` | Python MCP server (official SDK) for AI agents: schema discovery and read-only SQL as `qa_readonly`, application tools, and administrative tools that call the backend API. Token-protected. See [section 12](#12-mcp-server). | `127.0.0.1:8765` |
+| `redis`      | Not used. Phase 4 did not need it: behaviour settings are cached in-process for one second (see [section 11](#11-behaviour-controller)). | not exposed |
 
 ## 2. Key design decisions
 
@@ -62,7 +62,7 @@ This document describes how the playground is put together and why. It is update
 | `POSTGRES_USER` (superuser) | Postgres container init only | Creates the roles below. Never used by the application. |
 | `qa_app` | Backend | Owns the schema; runs migrations, seed and reset. |
 | `qa_sql_practice` | SQL Practice executor | `SELECT/INSERT/UPDATE/DELETE` on business tables; `SELECT` only on roles, permissions, settings, audit logs and `alembic_version`. No DDL, no temporary tables, no access to `user_credentials`, `refresh_tokens` or `sql_query_history`. |
-| `qa_readonly` | MCP server (Phase 5) | `SELECT` only. |
+| `qa_readonly` | MCP server | `SELECT` only on the same tables as SQL Practice can read (never credentials, refresh tokens or SQL history); `default_transaction_read_only = on`. |
 
 Role creation is done by `infra/postgres/init/01-create-roles.sh` (first container start). Grants are re-applied by the backend after every migration or reset (`app/db/privileges.py`), so they survive `make reset-db`. The same step revokes `CONNECT` and `TEMPORARY` from `PUBLIC` on the database and grants `CONNECT` back to the restricted roles only.
 
@@ -83,9 +83,10 @@ backend/
 │   ├── schemas/                # Pydantic request/response models
 │   ├── services/               # business rules: auth, catalog, cart, order, payment_gateway,
 │   │                           #   review, account, notification, admin, audit, settings,
-│   │                           #   sql_guard + sql_practice_service + sql_exercises (SQL Practice)
+│   │                           #   sql_guard + sql_practice_service + sql_exercises (SQL Practice),
+│   │                           #   behaviour_service (Behaviour Controller, personas, defects)
 │   ├── api/                    # dependencies + /api/v1 routers
-│   ├── middleware/             # request-id + access logging
+│   ├── middleware/             # request-id + access logging, behaviour simulation (slow / chaos)
 │   └── seed/                   # deterministic seed data + loader
 └── tests/                      # pytest against a real PostgreSQL test database
 ```
@@ -103,7 +104,7 @@ frontend/
 │   ├── components/shop/        # product card, generated product images, address form
 │   ├── components/admin/       # back-office layout (sidebar) and list helpers
 │   ├── components/sql/         # SQL Practice: CodeMirror editor, schema explorer, result grid, exercises
-│   ├── hooks/                  # cart, public config
+│   ├── hooks/                  # cart, public config, behaviour (UI defects, persona behaviours)
 │   └── pages/                  # storefront pages; pages/admin/ for the back office
 ```
 
@@ -119,7 +120,7 @@ not depend on list order, and status badges expose the raw value as `data-status
 ## 6. Request lifecycle (backend)
 
 1. `RequestContextMiddleware` assigns or propagates `X-Request-ID` and starts a timer.
-2. (Phase 4) The behaviour middleware applies slow, unstable or broken simulation from `application_settings`.
+2. `BehaviourMiddleware` applies slow mode (delays) and unstable mode (injected 500 / 504) from the cached `behaviour.*` settings. Persona behaviours and broken-mode defects are applied later, inside the services.
 3. The router validates the payload with Pydantic, so invalid input returns `422` in the standard error format.
 4. Dependencies resolve the DB session, the current user (JWT) and the required permissions.
 5. A service function applies business rules inside one transaction.
@@ -179,6 +180,84 @@ for the Behaviour Controller and cannot be edited through the settings API
 (`409 SETTING_NOT_EDITABLE`). Public keys are served by `GET /api/v1/config/public`, which the
 UI polls every 30 seconds.
 
+## 11. Behaviour Controller
+
+The Behaviour Controller makes the application slow, unstable or broken on purpose, without code
+changes or restarts. It has one source of truth, four ways in and three ways to observe it.
+
+| | |
+|---|---|
+| Configuration | `application_settings` keys `behaviour.mode`, `behaviour.slow`, `behaviour.chaos`, `behaviour.broken`, `behaviour.personas`, each with a validator in `settings_service.py`. They are not editable through the generic settings API (`409 SETTING_NOT_EDITABLE`). |
+| Ways in | **Admin › Behaviour** (`/admin/behaviour`), `/api/v1/admin/behaviour/*`, `make` targets (→ `python -m app.cli`), and the MCP administrative tools (through the REST API). All of them call `behaviour_service`, which validates, derives the mode, writes one `behaviour.*` audit entry and commits in one transaction. |
+| Profiles | `normal`, `slow`, `unstable`, `broken`, `clean` replace the whole configuration. Separate changes combine; the mode is then derived (`custom` when several are on). |
+| Observability | `X-Simulated-Behaviour` response header; JSON log lines from logger `qa_playground.behaviour` with the request id; the last 200 events in memory (`GET /admin/behaviour/events`); audit entries for every configuration change. |
+
+Where each effect is applied:
+
+| Effect | Layer | Code |
+|---|---|---|
+| Global / API / per-endpoint delay | ASGI middleware, before the route runs | `middleware/behaviour.py` |
+| Injected 500 / timeout 504 | ASGI middleware; before the route runs, or after it (`fail_after_processing`) | `middleware/behaviour.py` |
+| Database delay | Request DB-session dependency, once per request | `api/deps.py` |
+| API defects (`cart_tax_miscalculated`, …) | The service that owns the rule | cart, catalogue and order services, each guarded by `defect_active(key)` |
+| Persona behaviours (API) | The service or route that owns the workflow | `persona_active(user, persona, behaviour)`, `persona_delay`, `persona_error` |
+| UI defects and UI persona behaviours | React components | `hooks/useBehaviour.ts`, read from `GET /config/public` → `behaviour` |
+
+Design decisions:
+
+* **Deterministic unless asked otherwise.** Personas and defects never use randomness. Chaos uses
+  randomness only while it is switched on, and `chaos.seed` makes even that repeatable.
+* **The controller cannot lock itself out.** `/api/v1/health/*` and `/api/v1/admin/behaviour/*`
+  are exempt from delays and failures, and the CLI works without HTTP.
+* **Fast but fresh.** The middleware reads a snapshot cached for 1 second. Changes made through
+  the API invalidate it immediately; CLI changes (another process) are picked up within a second.
+  This is why Redis was not needed.
+* **Back office shows the truth.** API defects only affect storefront endpoints, so admins and
+  tests can use the back office (or SQL) to see what really happened.
+* **Database reset** (`POST /admin/behaviour/reset-database`, `make reset-db`) runs the same
+  drop → migrate → grant → seed sequence as the CLI. It needs `database:reset`, the body
+  `{"confirm": "RESET"}` and `ALLOW_DESTRUCTIVE_OPERATIONS=true` on a non-production environment.
+  The seed restores every setting, so the mode returns to `normal`.
+
+Personas, defects and profiles are listed in [USER_PERSONAS.md](USER_PERSONAS.md).
+
+## 12. MCP server
+
+`mcp-server/` is a separate service so that AI tooling never runs inside the business
+application and can be replaced or removed without touching it.
+
+```
+mcp-server/qa_mcp/
+├── __main__.py   # HTTP (uvicorn, /mcp) or stdio; /healthz; DNS-rebinding protection
+├── config.py     # environment variables → frozen Settings
+├── auth.py       # bearer-token middleware (401), roles reader/admin, per-tool checks
+├── database.py   # qa_readonly connections, catalogue queries, execute_read_query
+├── backend.py    # REST client for the backend (public config, OpenAPI, admin calls)
+└── server.py     # the 20 tools (MCPServer from the official Python SDK 2.3)
+```
+
+| Decision | Choice | Reason |
+|---|---|---|
+| Transport | Streamable HTTP on `/mcp` (default) and stdio via `docker compose exec`. | HTTP serves any number of clients and needs no Docker access on the client; stdio suits clients that launch processes. |
+| Authentication | Two static bearer tokens generated into `.env` (`MCP_READ_TOKEN`, `MCP_ADMIN_TOKEN`), checked by an ASGI middleware before the MCP protocol. | Simple to set up in every MCP client. Full OAuth would add an authorization server for a local training tool. |
+| Authorization | Each administrative tool checks the caller's role from its own request headers (`ctx.headers`). | A reader can discover every tool but gets a clear error, instead of a confusing "tool not found". |
+| Reads | Direct SQL as `qa_readonly`, in a read-only transaction, prepared (one statement only), with timeout and row cap. | Fast, and safe by construction: the guarantees come from PostgreSQL, not from parsing. |
+| Writes | Never direct. Administrative tools call the backend API as `admin_user`. | One implementation of every rule: the backend validates, checks `behaviour:control` / `database:reset`, and audits (`X-Request-ID: mcp-…`). |
+| Production | Administrative tools are force-disabled when `ENVIRONMENT=production`. | "Destructive operations only on a disposable training environment." |
+
+Setup, tools and the security model in detail: [MCP_SETUP.md](MCP_SETUP.md).
+
+## 13. Automation readiness and CI
+
+| Piece | Where | Purpose |
+|---|---|---|
+| Stable test hooks | `data-testid` on every interactive element; business keys in ids (`cart-item-SPO-004`); `data-status` on badges | Locators that survive redesigns and data changes. |
+| Seed fixtures | `automation/fixtures/seed-data.json` from `python -m app.cli export-fixtures` (reseeds the **`_test`** database, never the training data) | Tests read ids, prices and stock instead of hard-coding them. `make fixtures-check` fails CI when the seed changes without regenerating the file. |
+| Deterministic start | Playwright global setup: `POST /admin/behaviour/reset-database` + `normal` profile | Every run starts from the same data and behaviour. |
+| Example suites | `automation/` (Playwright 1.65, Newman 6) | API + database (58), UI (25), behaviour (8), Postman (29 requests). See [QA_TRAINING_SCENARIOS.md](QA_TRAINING_SCENARIOS.md). |
+| Database checks | Through the SQL Practice API (`automation/tests/support/db.js`) | Tests verify stored data without PostgreSQL being exposed. |
+| CI | `.github/workflows/ci.yml` | Job 1: ruff and the frontend build. Job 2: `make start`, then backend, MCP, fixture-drift, Playwright and Newman against the real Docker stack; uploads the Playwright report; prints service logs on failure. |
+
 ## Phase roadmap
 
 | Phase | Scope | Status |
@@ -186,7 +265,7 @@ UI polls every 30 seconds.
 | 1 | Foundation: Docker Compose, PostgreSQL, FastAPI, React, migrations, authentication, seed data | ✅ Done |
 | 2 | Business application: storefront, cart, checkout, orders, admin dashboard | ✅ Done |
 | 3 | Complete API coverage, Swagger polish, SQL Practice + feature flag | ✅ Done |
-| 4 | Persona behaviours, Behaviour Controller (slow / unstable / broken / clean), profiles, CLI controls | ⏳ |
-| 5 | MCP server | ⏳ |
-| 6 | Automation examples (Playwright JS, API collection), CI | ⏳ |
+| 4 | Persona behaviours, Behaviour Controller (slow / unstable / broken / clean), profiles, CLI controls, database reset API, Test Lab | ✅ Done |
+| 5 | MCP server: database, application and administrative tools, token auth, stdio + HTTP | ✅ Done |
+| 6 | Automation examples (Playwright JS: API, UI, database, behaviour; Postman collection), seed fixtures, CI (GitHub Actions) | ✅ Done |
 | 7 | Documentation set and VPS deployment | ⏳ |

@@ -22,7 +22,7 @@ from app.schemas.order import (
     ReturnCreate,
     ReturnOut,
 )
-from app.services import cart_service, order_service
+from app.services import behaviour_service, cart_service, order_service
 
 cart_router = APIRouter(prefix="/cart", tags=["Cart"])
 checkout_router = APIRouter(tags=["Checkout"])
@@ -137,6 +137,7 @@ def checkout(
     Test cards: `4242 4242 4242 4242` approved, `4000 0000 0000 0002` declined,
     `4000 0000 0000 9995` insufficient funds, `4000 0000 0000 0069` expired, `4000 0000 0000 0127` bad CVC.
     """
+    behaviour_service.persona_delay(user, "slow_checkout")
     order, created = order_service.checkout(db, user, payload, idempotency_key, client)
     if not created:
         response.status_code = status.HTTP_200_OK

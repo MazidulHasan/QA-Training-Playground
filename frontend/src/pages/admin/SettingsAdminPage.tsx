@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Database, RotateCcw, SlidersHorizontal, Store, ToggleLeft } from "lucide-react";
 import { useState, type FormEvent } from "react";
+import { Link } from "react-router";
 import { toast } from "sonner";
 
 import { ApiError, errorMessage } from "@/api/client";
@@ -73,7 +74,11 @@ export function SettingsAdminPage() {
           <p className="text-xs leading-relaxed text-muted-foreground" data-testid="settings-cli-hint">
             <SlidersHorizontal className="mr-1.5 inline size-3.5 align-[-2px]" aria-hidden />
             From the command line: <code>make sql-on</code>, <code>make sql-off</code>, <code>make settings</code>,{" "}
-            <code>make setting KEY=… VALUE=…</code>
+            <code>make setting KEY=… VALUE=…</code>. Slow, unstable and broken modes live in{" "}
+            <Link to="/admin/behaviour" className="font-medium text-primary hover:underline" data-testid="settings-behaviour-link">
+              Behaviour
+            </Link>
+            .
           </p>
         </div>
       )}

@@ -4,18 +4,21 @@ A realistic, locally runnable e-commerce application built for teaching QA autom
 UI, API and database testing, personas with deliberate behaviours, configurable
 slowness and failures, a SQL practice IDE, and an MCP server for AI agents.
 
-> **Build status: Phase 3 of 7 (API and SQL Practice) is complete.** The storefront
+> **Build status: Phase 6 of 7 (automation readiness) is complete.** The storefront
 > (catalogue, search, filters, cart, checkout, orders, cancellations, returns, reviews,
 > account, addresses, notifications), the admin back office (dashboard, products,
 > categories, inventory, orders, returns, users, reviews, payments, audit log, settings),
-> the full REST API with Swagger docs, and the SQL Practice IDE work end to end. The
-> Behaviour Controller and the MCP server arrive in later phases. See the
+> the full REST API with Swagger docs, the SQL Practice IDE, the persona behaviours, the
+> Behaviour Controller (slow / unstable / broken / clean profiles), the Test Lab and the
+> MCP server for AI agents work end to end, with example Playwright and Postman suites and
+> GitHub Actions CI. Deployment documentation arrives in Phase 7. See the
 > [phase roadmap](docs/ARCHITECTURE.md#phase-roadmap).
 
 ## Quick start
 
 **Prerequisites:** Docker Engine with Compose v2, and `make`. See
-[docs/DOCKER_SETUP.md](docs/DOCKER_SETUP.md) to install Docker on Ubuntu.
+[docs/DOCKER_SETUP.md](docs/DOCKER_SETUP.md) to install Docker on Ubuntu, or for
+[Windows notes](docs/DOCKER_SETUP.md#windows) (Docker Desktop, Git Bash, no `make` needed).
 
 ```bash
 make start
@@ -30,6 +33,7 @@ secrets, runs migrations and loads the seed data. Then open:
 | Swagger UI | http://localhost:8080/docs |
 | ReDoc | http://localhost:8080/redoc |
 | REST API base | http://localhost:8000/api/v1 |
+| MCP server (AI agents) | http://localhost:8765/mcp (token: `make mcp-info`) |
 
 ## Demo accounts
 
@@ -39,12 +43,15 @@ Passwords come from `.env` (`DEMO_USER_PASSWORD`, `ADMIN_PASSWORD`) and are show
 |---|---|
 | `standard_user` | Normal, predictable behaviour. Starts with an empty cart. |
 | `locked_out_user` | Login is blocked: `403 ACCOUNT_LOCKED`. |
-| `problem_user` | Logs in normally; problematic UI/data behaviour arrives in Phase 4. |
-| `performance_glitch_user` | Logs in normally; slow responses arrive in Phase 4. |
-| `error_user` | Logs in normally; controlled errors arrive in Phase 4. |
-| `visual_user` | Logs in normally; visual inconsistencies arrive in Phase 4. |
+| `problem_user` | Sorting is ignored, cart quantity changes are silently dropped, every product has the same image and cards open the wrong product. |
+| `performance_glitch_user` | Login, product pages and checkout take 3 seconds longer. |
+| `error_user` | Removing a cart line and saving an address fail with `500`; card checkout fails with `502`. |
+| `visual_user` | Deliberate visual inconsistencies on the storefront (logo, prices, buttons, cart badge). |
 | `admin_user` | Full administrative permissions. |
 | `support_user` | Limited back-office permissions (support role). |
+
+Every behaviour is deterministic and is listed in [docs/USER_PERSONAS.md](docs/USER_PERSONAS.md).
+The **clean** profile (`make profile-clean`) switches persona behaviours off.
 
 The seed also contains eight regular customers (for example `olivia_martin`, and
 `ethan_davis`, whose account is deactivated) with addresses, orders, reviews and returns.
@@ -61,7 +68,9 @@ The back office is at http://localhost:8080/admin (log in as `admin_user`, or as
 | Checkout | Saved or one-off address; card, PayPal or cash on delivery; `Idempotency-Key` replay; declined cards keep the cart. |
 | Orders | History, detail, cancellation (restores stock, refunds), 30-day returns, verified-purchase reviews. |
 | Back office | Dashboard, product CRUD, inventory with optimistic locking (`409 VERSION_CONFLICT`), order status workflow, return processing, user locking, review moderation, payments, audit log searchable by request id, runtime settings and feature flags. |
-| API | 102 documented operations at <http://localhost:8080/docs> (Swagger) and `/redoc`, grouped by area, with a consistent error format. See [docs/API_DOCUMENTATION.md](docs/API_DOCUMENTATION.md). |
+| API | 111 documented operations at <http://localhost:8080/docs> (Swagger) and `/redoc`, grouped by area, with a consistent error format. See [docs/API_DOCUMENTATION.md](docs/API_DOCUMENTATION.md). |
+| Behaviour Controller | **Admin › Behaviour**: profiles `normal`, `slow`, `unstable`, `broken` and `clean`; API, database and per-endpoint latency; injected `500`s and timeouts (optionally seeded and repeatable, or *after* the request was processed); ten intentional defects; persona switch; live list of simulated effects; database reset. Every affected response carries `X-Simulated-Behaviour`. |
+| Test Lab | `/lab`: dynamic ids, delayed and disappearing elements, shuffled lists, late-enabled buttons and live API data, each with stable test ids and a `?seed=` for repeatable runs. |
 | SQL Practice | A database IDE at `/sql`: editor with highlighting (Ctrl/⌘+Enter runs), table explorer, structure and foreign-key viewer, result grid, timings, error positions, query history, and 17 auto-checked exercises from `SELECT` to `DELETE`. |
 
 **Test cards** (any future expiry, any 3-digit CVC):
@@ -97,6 +106,56 @@ make settings                                        # see every setting
 The security model is described in
 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#9-sql-practice).
 
+## Behaviour Controller
+
+Make the application slow, unstable or broken without touching the code. Changes apply within a
+second, for every user, and are audited. The same controls are in **Admin › Behaviour**.
+
+```bash
+make profile-clean                                  # deterministic: no simulation, personas off
+make slow-on DELAY=2000                             # every API response +2 s
+make api-slow ENDPOINT=/api/v1/products DELAY=3000  # one endpoint +3 s
+make chaos-on FAILURE_RATE=20                       # 20% of API calls fail with 500
+make chaos-on FAILURE_RATE=50 SEED=42               # ...in a repeatable order
+make broken-on                                      # all ten intentional defects
+make profile-normal                                 # back to normal
+make behaviour                                      # what is on right now
+```
+
+Profiles, defects and personas: [docs/USER_PERSONAS.md](docs/USER_PERSONAS.md).
+
+## Test automation
+
+Example suites in [`automation/`](automation/README.md) test the same workflows through the UI,
+the API and the database, against a freshly reset database:
+
+```bash
+make automation-install   # once (Node.js 20+): npm ci + Chromium
+make test-e2e             # 91 Playwright tests: API + database, UI, behaviour modes (~35 s)
+make test-postman         # Postman collection via Newman: 29 requests, 88 assertions
+```
+
+Known values (users, SKUs, prices, stock, order numbers, test cards) come from
+[`automation/fixtures/seed-data.json`](automation/fixtures/seed-data.json), generated from the
+seed with `make fixtures`. Every scenario from UI login to race conditions is mapped to a test
+or an exercise in [docs/QA_TRAINING_SCENARIOS.md](docs/QA_TRAINING_SCENARIOS.md).
+
+## AI agents (MCP)
+
+An MCP server lets AI agents such as Claude Code explore the schema, run read-only SQL, list
+the REST endpoints and, with the admin token, switch slow/chaos modes or reset the database.
+
+```bash
+make mcp-info     # endpoint, tokens and the exact `claude mcp add ...` commands
+```
+
+```bash
+claude mcp add --transport http qa-playground http://localhost:8765/mcp   --header "Authorization: Bearer <MCP_READ_TOKEN>"
+```
+
+20 tools, two roles (read-only and admin), stdio and HTTP, examples for Claude Code, Claude
+Desktop, VS Code and Cursor: [docs/MCP_SETUP.md](docs/MCP_SETUP.md).
+
 ## Everyday commands
 
 ```bash
@@ -118,6 +177,9 @@ Full reference: [docs/CLI_COMMANDS.md](docs/CLI_COMMANDS.md).
 ```
 backend/          FastAPI app, SQLAlchemy models, Alembic migrations, seed data, tests
 frontend/         React + TypeScript + Vite + Tailwind SPA, served by nginx
+mcp-server/       MCP server for AI agents (official Python SDK), with its tests
+automation/       Example Playwright (UI, API, database) and Postman suites, seed fixtures
+.github/workflows CI: lint, build, then every suite against the Docker stack
 infra/postgres/   Database role bootstrap (least-privilege roles)
 scripts/          Shell scripts behind the Makefile
 docs/             Architecture, schema, Docker and CLI documentation
@@ -131,10 +193,20 @@ ProjectBuilder/   The original project brief
 * [Database schema](docs/DATABASE_SCHEMA.md)
 * [Docker setup and troubleshooting](docs/DOCKER_SETUP.md)
 * [CLI commands](docs/CLI_COMMANDS.md)
+* [User personas, behaviour modes and defects](docs/USER_PERSONAS.md)
+* [MCP server setup for AI agents](docs/MCP_SETUP.md)
+* [QA training scenarios](docs/QA_TRAINING_SCENARIOS.md) and the [automation examples](automation/README.md)
 * [Development without Docker](docs/DEVELOPMENT.md)
 
 ## Running the tests
 
 ```bash
-make test-backend   # 237 pytest tests against a real PostgreSQL test database
+make test-backend   # 277 pytest tests against a real PostgreSQL test database
+make test-mcp       # 54 MCP server tests against the running stack
+make test-e2e       # 91 Playwright tests (resets the database)
+make test-postman   # Postman collection through Newman
+make test-all       # all of the above, plus the seed-fixture drift check
 ```
+
+The same runs on every push and pull request in GitHub Actions
+([`.github/workflows/ci.yml`](.github/workflows/ci.yml)).

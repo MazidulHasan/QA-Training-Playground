@@ -15,6 +15,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
+import { useUiDefect } from "@/hooks/useBehaviour";
 
 interface FieldErrors {
   username?: string;
@@ -34,6 +35,8 @@ export function LoginPage() {
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  // ui_login_error_hidden defect: a rejected login shows no message at all.
+  const hideErrors = useUiDefect("ui_login_error_hidden");
 
   if (status === "authenticated") return <Navigate to={redirectTo} replace />;
 
@@ -82,7 +85,7 @@ export function LoginPage() {
               Your account was created. Please log in.
             </Alert>
           )}
-          {formError && (
+          {formError && !hideErrors && (
             <Alert variant="danger" className="mb-4" data-testid="login-error">
               {formError}
             </Alert>

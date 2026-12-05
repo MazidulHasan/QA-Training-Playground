@@ -3,6 +3,7 @@ import {
   ClipboardList,
   CreditCard,
   FolderTree,
+  Gauge,
   LayoutDashboard,
   LogOut,
   Menu,
@@ -44,6 +45,7 @@ export const ADMIN_NAV: NavItem[] = [
   { to: "/admin/reviews", label: "Reviews", icon: MessageSquareText, permission: "reviews:moderate" },
   { to: "/admin/payments", label: "Payments", icon: CreditCard, permission: "payments:read" },
   { to: "/admin/audit-logs", label: "Audit log", icon: ScrollText, permission: "audit_logs:read" },
+  { to: "/admin/behaviour", label: "Behaviour", icon: Gauge, permission: "settings:read" },
   { to: "/admin/settings", label: "Settings", icon: Settings, permission: "settings:read" },
 ];
 

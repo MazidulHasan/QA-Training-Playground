@@ -87,6 +87,41 @@ services:
       retries: 6
     networks: [app_net]
 
+  mcp-server:
+    build:
+      context: ./mcp-server
+    image: qa-playground/mcp-server:local
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    environment:
+      <<: *db-connection
+      ENVIRONMENT: ${ENVIRONMENT:-local}
+      # SELECT-only role: the MCP server can never change data directly.
+      READONLY_DB_USER: ${READONLY_DB_USER:-qa_readonly}
+      READONLY_DB_PASSWORD: ${READONLY_DB_PASSWORD:?missing}
+      # Administrative tools go through the backend API as this account.
+      BACKEND_URL: http://backend:8000
+      MCP_BACKEND_ADMIN_USERNAME: ${MCP_BACKEND_ADMIN_USERNAME:-admin_user}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?missing}
+      MCP_READ_TOKEN: ${MCP_READ_TOKEN:?run make env to add MCP tokens to .env}
+      MCP_ADMIN_TOKEN: ${MCP_ADMIN_TOKEN:?run make env to add MCP tokens to .env}
+      MCP_ADMIN_TOOLS_ENABLED: ${MCP_ADMIN_TOOLS_ENABLED:-true}
+      MCP_STDIO_ROLE: ${MCP_STDIO_ROLE:-reader}
+      MCP_MAX_ROWS: ${MCP_MAX_ROWS:-200}
+      MCP_QUERY_TIMEOUT_MS: ${MCP_QUERY_TIMEOUT_MS:-5000}
+      MCP_ALLOWED_HOSTS: ${MCP_ALLOWED_HOSTS:-}
+    ports:
+      - "127.0.0.1:${MCP_PORT:-8765}:8765"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8765/healthz', timeout=4).status == 200 else 1)"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 10s
+    networks: [db_net, app_net]
+
 networks:
   # internal: containers on db_net cannot reach, or be reached from, the host or internet.
   db_net:

@@ -10,10 +10,26 @@ Usage (inside the backend container or a configured virtualenv)::
     python -m app.cli feature sql-practice on|off|status
     python -m app.cli settings [--category features]
     python -m app.cli set-setting KEY JSON_VALUE   # e.g. sql_practice.max_rows 200
+
+Behaviour Controller (the same rules as Admin > Behaviour and /api/v1/admin/behaviour):
+
+    python -m app.cli behaviour                     # show mode and configuration
+    python -m app.cli profile normal|slow|unstable|broken|clean [--delay MS] [--failure-rate PCT]
+    python -m app.cli slow on [--delay MS] | off
+    python -m app.cli api-slow /api/v1/products MS  # 0 removes the endpoint delay
+    python -m app.cli chaos on [--failure-rate PCT] [--timeout-rate PCT] [--seed N] | off
+    python -m app.cli api-fail /api/v1/checkout PCT # 0 removes the endpoint failure
+    python -m app.cli broken on [--defects a,b] | off
+    python -m app.cli personas on|off
+
+Test automation:
+
+    python -m app.cli export-fixtures   # reseed the *_test database and print seed-data.json
 """
 
 import argparse
 import json
+import os
 import sys
 
 from sqlalchemy import func, select
@@ -31,7 +47,7 @@ from app.db.maintenance import (
 from app.db.session import get_engine, get_session_factory
 from app.models import AuditLog
 from app.seed.seeder import is_database_seeded, seed_database
-from app.services import settings_service
+from app.services import behaviour_service, settings_service
 
 
 def reset_database() -> dict[str, int]:
@@ -137,6 +153,125 @@ def _cmd_set_setting(args: argparse.Namespace) -> int:
     return 0
 
 
+def _print_behaviour() -> None:
+    with get_session_factory()() as db:
+        view = behaviour_service.overview(db)
+    slow, chaos = view["slow"], view["chaos"]
+    print(f"mode:      {view['mode']}")
+    print(
+        f"slow:      global={slow['global_delay_ms']}ms api={slow['api_delay_ms']}ms "
+        f"db={slow['db_delay_ms']}ms endpoints={json.dumps(slow['endpoint_delays'])}"
+    )
+    print(
+        f"chaos:     failure={chaos['failure_rate']}% timeout={chaos['timeout_rate']}% "
+        f"({chaos['timeout_ms']}ms) endpoints={json.dumps(chaos['endpoint_failures'])} "
+        f"after_processing={json.dumps(chaos['fail_after_processing'])} seed={json.dumps(chaos['seed'])}"
+    )
+    print(f"defects:   {', '.join(view['broken']['defects']) or '(none)'}")
+    personas = view["personas"]
+    print(
+        f"personas:  {'on' if personas['enabled'] else 'off'} "
+        f"(performance_glitch_delay_ms={personas['performance_glitch_delay_ms']})"
+    )
+
+
+def _behaviour_command(action) -> int:
+    """Run one Behaviour Controller change, then print the resulting configuration."""
+    with get_session_factory()() as db:
+        try:
+            action(db)
+        except AppError as exc:
+            print(f"{exc.code}: {exc.message}", file=sys.stderr)
+            for detail in exc.details:
+                print(f"  {detail.get('message')}", file=sys.stderr)
+            return 1
+    _print_behaviour()
+    return 0
+
+
+def _cmd_behaviour(_: argparse.Namespace) -> int:
+    _print_behaviour()
+    return 0
+
+
+def _cmd_profile(args: argparse.Namespace) -> int:
+    return _behaviour_command(
+        lambda db: behaviour_service.apply_profile(
+            db, args.name, None, source="cli", delay_ms=args.delay, failure_rate=args.failure_rate
+        )
+    )
+
+
+def _cmd_slow(args: argparse.Namespace) -> int:
+    if args.state == "on":
+        return _behaviour_command(
+            lambda db: behaviour_service.set_slow(db, None, delay_ms=args.delay, source="cli")
+        )
+    return _behaviour_command(lambda db: behaviour_service.slow_off(db, None, source="cli"))
+
+
+def _cmd_api_slow(args: argparse.Namespace) -> int:
+    return _behaviour_command(
+        lambda db: behaviour_service.set_endpoint_delay(db, args.endpoint, args.delay, None, source="cli")
+    )
+
+
+def _cmd_chaos(args: argparse.Namespace) -> int:
+    if args.state == "on":
+        return _behaviour_command(
+            lambda db: behaviour_service.set_chaos(
+                db,
+                None,
+                failure_rate=args.failure_rate,
+                timeout_rate=args.timeout_rate,
+                seed=args.seed,
+                source="cli",
+            )
+        )
+    return _behaviour_command(lambda db: behaviour_service.chaos_off(db, None, source="cli"))
+
+
+def _cmd_api_fail(args: argparse.Namespace) -> int:
+    return _behaviour_command(
+        lambda db: behaviour_service.set_endpoint_failure(db, args.endpoint, args.rate, None, source="cli")
+    )
+
+
+def _cmd_broken(args: argparse.Namespace) -> int:
+    if args.state == "off":
+        return _behaviour_command(lambda db: behaviour_service.set_defects(db, [], None, source="cli"))
+    defects = [d.strip() for d in args.defects.split(",") if d.strip()] if args.defects else None
+    return _behaviour_command(lambda db: behaviour_service.set_defects(db, defects, None, source="cli"))
+
+
+def _cmd_personas(args: argparse.Namespace) -> int:
+    return _behaviour_command(
+        lambda db: behaviour_service.set_personas(db, args.state == "on", None, source="cli")
+    )
+
+
+def _cmd_export_fixtures(_: argparse.Namespace) -> int:
+    """Reseed the separate *_test database (never the training data) and print the fixtures."""
+    import logging
+
+    logging.getLogger().setLevel(logging.WARNING)  # stdout must carry only the JSON
+    base = get_settings()
+    test_url = base.database_url.set(database=f"{base.postgres_db}_test")
+    os.environ["DATABASE_URL"] = test_url.render_as_string(hide_password=False)
+    get_settings.cache_clear()
+    get_engine.cache_clear()
+    get_session_factory.cache_clear()
+    if not get_settings().database_url.database.endswith("_test"):
+        print("Refusing: fixtures are only exported from a *_test database.", file=sys.stderr)
+        return 2
+    from app.seed.fixtures import build_fixtures
+
+    reset_database()
+    with get_session_factory()() as db:
+        print(json.dumps(build_fixtures(db), indent=2, ensure_ascii=False))
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     configure_logging(get_settings().log_level)
     parser = argparse.ArgumentParser(prog="python -m app.cli", description=__doc__.split("\n")[0])
@@ -172,6 +307,51 @@ def main(argv: list[str] | None = None) -> int:
     set_setting.add_argument("key")
     set_setting.add_argument("value")
     set_setting.set_defaults(func=_cmd_set_setting)
+
+    sub.add_parser("behaviour", help="Show the Behaviour Controller configuration").set_defaults(
+        func=_cmd_behaviour
+    )
+
+    profile = sub.add_parser("profile", help="Apply a behaviour profile")
+    profile.add_argument("name", choices=behaviour_service.PROFILES)
+    profile.add_argument("--delay", type=int, help="slow profile: API delay in ms (default 1500)")
+    profile.add_argument("--failure-rate", type=int, help="unstable profile: failure %% (default 20)")
+    profile.set_defaults(func=_cmd_profile)
+
+    slow = sub.add_parser("slow", help="Turn API latency on or off")
+    slow.add_argument("state", choices=["on", "off"])
+    slow.add_argument("--delay", type=int, help="Delay in ms for every API response (default 1500)")
+    slow.set_defaults(func=_cmd_slow)
+
+    api_slow = sub.add_parser("api-slow", help="Delay one endpoint (path prefix); 0 removes it")
+    api_slow.add_argument("endpoint")
+    api_slow.add_argument("delay", type=int)
+    api_slow.set_defaults(func=_cmd_api_slow)
+
+    chaos = sub.add_parser("chaos", help="Turn failure injection on or off")
+    chaos.add_argument("state", choices=["on", "off"])
+    chaos.add_argument("--failure-rate", type=int, help="%% of API requests that fail with 500 (default 20)")
+    chaos.add_argument("--timeout-rate", type=int, help="%% of API requests that time out (504)")
+    chaos.add_argument("--seed", type=int, help="Make the failure sequence repeatable")
+    chaos.set_defaults(func=_cmd_chaos)
+
+    api_fail = sub.add_parser("api-fail", help="Fail one endpoint (path prefix) at a rate; 0 removes it")
+    api_fail.add_argument("endpoint")
+    api_fail.add_argument("rate", type=int)
+    api_fail.set_defaults(func=_cmd_api_fail)
+
+    broken = sub.add_parser("broken", help="Turn intentional defects on or off")
+    broken.add_argument("state", choices=["on", "off"])
+    broken.add_argument("--defects", help="Comma-separated defect keys (default: all)")
+    broken.set_defaults(func=_cmd_broken)
+
+    personas = sub.add_parser("personas", help="Turn persona behaviours on or off")
+    personas.add_argument("state", choices=["on", "off"])
+    personas.set_defaults(func=_cmd_personas)
+
+    sub.add_parser(
+        "export-fixtures", help="Reseed the *_test database and print seed fixtures as JSON"
+    ).set_defaults(func=_cmd_export_fixtures)
 
     args = parser.parse_args(argv)
     return args.func(args)

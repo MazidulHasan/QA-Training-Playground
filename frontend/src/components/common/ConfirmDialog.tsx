@@ -11,6 +11,8 @@ interface ConfirmDialogProps {
   confirmLabel?: string;
   destructive?: boolean;
   pending?: boolean;
+  /** Keeps the confirm button disabled, e.g. until a confirmation word is typed. */
+  confirmDisabled?: boolean;
   onConfirm: () => void;
   children?: ReactNode;
   testId?: string;
@@ -24,6 +26,7 @@ export function ConfirmDialog({
   confirmLabel = "Confirm",
   destructive = false,
   pending = false,
+  confirmDisabled = false,
   onConfirm,
   children,
   testId = "confirm-dialog",
@@ -43,7 +46,7 @@ export function ConfirmDialog({
             <Button
               variant={destructive ? "danger" : "primary"}
               onClick={onConfirm}
-              disabled={pending}
+              disabled={pending || confirmDisabled}
               data-testid={`${testId}-confirm`}
             >
               {pending ? "Working…" : confirmLabel}

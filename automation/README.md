@@ -1,0 +1,89 @@
+# Automation examples
+
+Example test suites that run against the playground. They show how to test the same workflow
+through the **UI**, the **API** and the **database**, and how to handle slow, failing and broken
+conditions. Use them as a starting point; the application itself does not depend on them.
+
+| Suite | Tool | Tests | Where |
+|---|---|---|---|
+| API + database | Playwright `request` | 58 | `tests/api/` |
+| UI | Playwright + Chromium | 25 | `tests/ui/` |
+| Behaviour (slow, chaos, broken, clean) | Playwright | 8 | `tests/behaviour/` |
+| API collection | Postman / Newman | 29 requests, 88 assertions | `postman/` |
+
+## Run
+
+Prerequisites: the stack is running (`make start`) and Node.js 20+.
+
+```bash
+make automation-install   # once: npm ci + Chromium
+make test-e2e             # all Playwright projects (about 35 s)
+make test-api             # API + database only
+make test-ui              # browser only
+make test-postman         # the Postman collection through Newman
+```
+
+Or from this folder: `npx playwright test`, `npx playwright test --project=ui --headed`,
+`npx playwright test -g "checkout"`, `npx playwright show-report`.
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `BASE_URL` | `http://localhost:8080` | Web app; the API is reached through it at `/api/v1`. |
+| `ADMIN_PASSWORD` / `DEMO_USER_PASSWORD` | `Admin@123` / `Playground@123` | Must match the project `.env`. |
+| `RESET_DB` | `true` | Global setup resets the database to the seed. `RESET_DB=false` keeps your data. |
+| `CI` | | On CI: 2 workers, 1 retry, `test.only` forbidden, JUnit report in `test-results/junit.xml`. |
+
+**Warning:** a normal run resets the training database (that is what makes it repeatable).
+Use `RESET_DB=false` while you are exploring data by hand.
+
+## How the suite stays deterministic
+
+| Technique | Where |
+|---|---|
+| **Known start state.** Global setup resets the database and applies the `normal` behaviour profile. | `tests/support/global-setup.js` |
+| **Seed fixtures, not magic numbers.** Ids, prices, stock and order numbers come from `fixtures/seed-data.json`, generated from the real seed (`make fixtures`). CI fails if the seed changes without regenerating it (`make fixtures-check`). | `tests/support/seed.js` |
+| **Isolated data per test.** Every shopping test registers its own customer through the API, so tests can run in parallel. | `customer` fixture |
+| **Fast setup through the API, assertions through the UI.** UI tests create carts and orders with API calls and sign in by putting tokens into `localStorage`; only the behaviour under test goes through the browser. | `loginAs` fixture |
+| **Stable locators.** Only `data-testid` (configured as Playwright's test-id attribute) and business keys such as SKUs in test ids, never CSS classes or list positions. Status badges expose `data-status`. | `tests/pages/` |
+| **Products chosen for their stock.** Purchases use high-stock items; stock-limit tests use items nobody buys. | `BUYABLE` in `seed.js` |
+| **Web-first assertions instead of sleeps.** `expect(...).toBeVisible()`, `toHaveCount()`, `expect.poll`/`toPass`. | everywhere |
+| **Global state is serialised.** Tests that switch the Behaviour Controller run in their own project, after the others, one at a time, and restore `normal` after each test. | `tests/behaviour/` |
+
+## Layout
+
+```
+automation/
+├── fixtures/seed-data.json     # generated: users, products, categories, orders, test cards, store rules
+├── playwright.config.js        # projects api → ui → behaviour
+├── postman/                    # collection + local environment (Newman)
+└── tests/
+    ├── support/                # env, ApiClient, Db (SQL checks), seed helpers, fixtures, global setup
+    ├── pages/                  # page objects: Login, Products, Cart, Checkout, Order, AdminProducts
+    ├── api/                    # auth, catalog, cart-checkout, admin, database
+    ├── ui/                     # login, catalog, shopping, admin, personas
+    └── behaviour/              # slow, timeouts, chaos + retries, broken mode, clean profile
+```
+
+## Database checks without exposing the database
+
+PostgreSQL is not reachable from the host. `tests/support/db.js` runs read-only SQL through the
+SQL Practice API as `admin_user`, so a test can compare what the API said with what was stored:
+
+```js
+const row = await db.one(`SELECT status, grand_total FROM orders WHERE order_number = ${lit(order.order_number)}`);
+expect(row.status).toBe("confirmed");
+```
+
+AI agents can do the same through the MCP server (`execute_read_query`, see `docs/MCP_SETUP.md`).
+
+## Postman
+
+Import `postman/qa-playground.postman_collection.json` and `postman/local.postman_environment.json`
+into Postman and run the folders in order: later requests reuse ids saved by earlier ones
+(register → log in → search → cart → idempotent checkout → replay → cancel → admin CRUD). Every
+response is checked for `X-Request-ID` and the standard error body by a collection-level test.
+
+## Scenarios
+
+The full list of what is covered, and what is left as an exercise, is in
+[docs/QA_TRAINING_SCENARIOS.md](../docs/QA_TRAINING_SCENARIOS.md).

@@ -10,7 +10,7 @@ from app.core.security import hash_password, verify_password
 from app.models import Address, RefreshToken, User
 from app.models.enums import NotificationType
 from app.schemas.account import AddressCreate, AddressPatch, PasswordChange, ProfileUpdate
-from app.services import audit_service, notification_service
+from app.services import audit_service, behaviour_service, notification_service
 
 MAX_ADDRESSES = 10
 
@@ -92,6 +92,7 @@ def _clear_default(db: Session, user_id: int) -> None:
 
 
 def create_address(db: Session, user: User, data: AddressCreate) -> Address:
+    behaviour_service.persona_error(user, "address_save_fails")
     existing = list_addresses(db, user)
     if len(existing) >= MAX_ADDRESSES:
         raise AppError(
@@ -111,6 +112,7 @@ def create_address(db: Session, user: User, data: AddressCreate) -> Address:
 
 def replace_address(db: Session, user: User, address_id: int, data: AddressCreate) -> Address:
     address = get_address(db, user, address_id)
+    behaviour_service.persona_error(user, "address_save_fails")
     for field, value in data.model_dump(exclude={"is_default"}).items():
         setattr(address, field, value)
     if data.is_default and not address.is_default:
@@ -124,6 +126,7 @@ def replace_address(db: Session, user: User, address_id: int, data: AddressCreat
 
 def patch_address(db: Session, user: User, address_id: int, data: AddressPatch) -> Address:
     address = get_address(db, user, address_id)
+    behaviour_service.persona_error(user, "address_save_fails")
     changes = data.model_dump(exclude_unset=True)
     required = {"label", "full_name", "line1", "city", "postal_code", "country"}
     nulls = [f for f in required if f in changes and changes[f] is None]

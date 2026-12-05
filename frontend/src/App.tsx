@@ -36,6 +36,7 @@ const router = createBrowserRouter([
       { path: "/products", element: <ProductsPage /> },
       { path: "/products/:productId", element: page(() => import("@/pages/ProductDetailPage"), "ProductDetailPage") },
       { path: "/status", element: page(() => import("@/pages/StatusPage"), "StatusPage") },
+      { path: "/lab", element: page(() => import("@/pages/LabPage"), "LabPage") },
       { path: "/cart", element: shopper(page(() => import("@/pages/CartPage"), "CartPage")) },
       {
         path: "/checkout",
@@ -107,6 +108,10 @@ const router = createBrowserRouter([
       {
         path: "audit-logs",
         element: admin("audit_logs:read", page(() => import("@/pages/admin/AuditLogsAdminPage"), "AuditLogsAdminPage")),
+      },
+      {
+        path: "behaviour",
+        element: admin("settings:read", page(() => import("@/pages/admin/BehaviourAdminPage"), "BehaviourAdminPage")),
       },
       {
         path: "settings",

@@ -1,6 +1,12 @@
 import { apiRequest } from "./client";
 import type {
   AppSetting,
+  BehaviourEvent,
+  BehaviourOverview,
+  BehaviourProfile,
+  ChaosConfig,
+  PersonaConfig,
+  SlowConfig,
   AddressInput,
   Address,
   AdminOrderDetail,
@@ -85,9 +91,11 @@ export const systemApi = {
 
 export const catalogApi = {
   categories: () => apiRequest<CategoryNode[]>("/categories", { auth: false }),
-  products: (query: ProductQuery) => apiRequest<Page<ProductSummary>>(`/products${queryString(query)}`, { auth: false }),
+  // Sent with the token when signed in: persona behaviours (problem_user, performance_glitch_user)
+  // depend on who is browsing. Public endpoints ignore an invalid token instead of answering 401.
+  products: (query: ProductQuery) => apiRequest<Page<ProductSummary>>(`/products${queryString(query)}`),
   facets: () => apiRequest<ProductFacets>("/products/facets", { auth: false }),
-  product: (id: number) => apiRequest<ProductDetail>(`/products/${id}`, { auth: false }),
+  product: (id: number) => apiRequest<ProductDetail>(`/products/${id}`),
   reviews: (id: number, page = 1, sort = "newest") =>
     apiRequest<Page<Review>>(`/products/${id}/reviews${queryString({ page, sort, page_size: 5 })}`, { auth: false }),
   rating: (id: number) => apiRequest<RatingSummary>(`/products/${id}/rating`, { auth: false }),
@@ -209,6 +217,26 @@ export const adminApi = {
     apiRequest<AppSetting>(`/admin/settings/${encodeURIComponent(key)}`, { method: "PUT", body: { value } }),
   resetSetting: (key: string) =>
     apiRequest<AppSetting>(`/admin/settings/${encodeURIComponent(key)}`, { method: "DELETE" }),
+};
+
+export const behaviourApi = {
+  overview: () => apiRequest<BehaviourOverview>("/admin/behaviour"),
+  applyProfile: (name: BehaviourProfile, options?: { delay_ms?: number; failure_rate?: number }) =>
+    apiRequest<BehaviourOverview>(`/admin/behaviour/profiles/${name}`, { method: "POST", body: options ?? {} }),
+  updateSlow: (config: SlowConfig) => apiRequest<BehaviourOverview>("/admin/behaviour/slow", { method: "PUT", body: config }),
+  updateChaos: (config: ChaosConfig) =>
+    apiRequest<BehaviourOverview>("/admin/behaviour/chaos", { method: "PUT", body: config }),
+  updateBroken: (defects: string[]) =>
+    apiRequest<BehaviourOverview>("/admin/behaviour/broken", { method: "PUT", body: { defects } }),
+  updatePersonas: (config: PersonaConfig) =>
+    apiRequest<BehaviourOverview>("/admin/behaviour/personas", { method: "PUT", body: config }),
+  events: (limit = 50) => apiRequest<BehaviourEvent[]>(`/admin/behaviour/events${queryString({ limit })}`),
+  clearEvents: () => apiRequest<void>("/admin/behaviour/events", { method: "DELETE" }),
+  resetDatabase: () =>
+    apiRequest<{ message: string; counts: Record<string, number> }>("/admin/behaviour/reset-database", {
+      method: "POST",
+      body: { confirm: "RESET" },
+    }),
 };
 
 export const sqlApi = {

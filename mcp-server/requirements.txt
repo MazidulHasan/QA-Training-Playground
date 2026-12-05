@@ -1,0 +1,4 @@
+# Runtime dependencies (pinned for reproducible builds). mcp brings httpx2, starlette and uvicorn.
+mcp==2.3.0
+mcp-types==2.3.0
+psycopg[binary]==3.3.9

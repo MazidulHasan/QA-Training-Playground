@@ -76,6 +76,15 @@ export interface PublicConfig {
   environment: string;
   show_demo_credentials: boolean;
   settings: Record<string, unknown>;
+  behaviour: PublicBehaviour;
+}
+
+export type BehaviourMode = "normal" | "slow" | "unstable" | "broken" | "clean" | "custom";
+
+export interface PublicBehaviour {
+  mode: BehaviourMode;
+  ui_defects: string[];
+  personas_enabled: boolean;
 }
 
 export interface ReadinessResponse {
@@ -567,6 +576,65 @@ export interface AppSetting {
   is_default: boolean;
   updated_at: string | null;
   updated_by: string | null;
+}
+
+// --- Behaviour Controller -------------------------------------------------------------------
+export type BehaviourProfile = "normal" | "slow" | "unstable" | "broken" | "clean";
+
+export interface SlowConfig {
+  global_delay_ms: number;
+  api_delay_ms: number;
+  db_delay_ms: number;
+  endpoint_delays: Record<string, number>;
+}
+
+export interface ChaosConfig {
+  failure_rate: number;
+  timeout_rate: number;
+  timeout_ms: number;
+  endpoint_failures: Record<string, number>;
+  fail_after_processing: boolean;
+  seed: number | null;
+}
+
+export interface PersonaConfig {
+  enabled: boolean;
+  performance_glitch_delay_ms: number;
+}
+
+export interface DefectInfo {
+  key: string;
+  layer: "api" | "ui";
+  title: string;
+  symptom: string;
+}
+
+export interface PersonaBehaviourInfo {
+  persona: string;
+  layer: string;
+  summary: string;
+}
+
+export interface BehaviourOverview {
+  mode: BehaviourMode;
+  profiles: BehaviourProfile[];
+  slow: SlowConfig;
+  chaos: ChaosConfig;
+  broken: { defects: string[] };
+  personas: PersonaConfig;
+  defects_catalog: DefectInfo[];
+  persona_behaviours: PersonaBehaviourInfo[];
+  database_reset_allowed: boolean;
+}
+
+export interface BehaviourEvent {
+  at: string;
+  kind: "slow" | "chaos" | "defect" | "persona";
+  label: string;
+  request_id: string | null;
+  method: string | null;
+  path: string | null;
+  details: Record<string, unknown>;
 }
 
 // --- Payments ---------------------------------------------------------------------------------

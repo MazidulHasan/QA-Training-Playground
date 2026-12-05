@@ -48,3 +48,34 @@
     @apply outline-2 outline-offset-2 outline-ring;
   }
 }
+
+/*
+ * visual_user persona (Behaviour Controller). AppLayout sets data-visual-defects on the storefront
+ * shell for that user only, so these deliberate inconsistencies are invisible to everyone else and
+ * disappear in the clean profile. They target stable data-testid hooks, never layout classes.
+ */
+[data-visual-defects] [data-testid="header-logo"] {
+  transform: rotate(-4deg) translate(6px, 3px);
+}
+[data-visual-defects] [data-testid="header-cart-count"] {
+  top: auto;
+  bottom: -0.6rem;
+  right: -0.9rem;
+  background-color: var(--color-warning);
+}
+[data-visual-defects] [data-testid^="product-card-"] [data-testid="product-card-price"] {
+  color: var(--color-danger);
+  letter-spacing: 0.08em;
+}
+[data-visual-defects] [data-testid^="product-card-"] [data-testid="product-card-name"] {
+  -webkit-line-clamp: 1;
+  max-width: 70%;
+}
+[data-visual-defects] [data-testid^="product-card-"]:nth-child(even) [data-testid="add-to-cart"] {
+  margin-left: 1.25rem;
+  width: calc(100% - 0.5rem);
+}
+[data-visual-defects] [data-testid="product-name"] {
+  font-family: Georgia, "Times New Roman", serif;
+  font-style: italic;
+}

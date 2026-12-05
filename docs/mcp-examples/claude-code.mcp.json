@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "qa-playground": {
+      "type": "http",
+      "url": "http://localhost:8765/mcp",
+      "headers": {
+        "Authorization": "Bearer ${QA_MCP_TOKEN}"
+      }
+    }
+  }
+}

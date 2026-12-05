@@ -22,7 +22,9 @@ class OrderTotals:
     grand_total: Decimal
 
 
-def calculate_totals(subtotal: Decimal, discount: Decimal = Decimal("0")) -> OrderTotals:
+def calculate_totals(
+    subtotal: Decimal, discount: Decimal = Decimal("0"), *, tax_rate: Decimal = TAX_RATE
+) -> OrderTotals:
     """Shipping is free from $50 (after discount); 8% tax is charged on the discounted subtotal."""
     subtotal = money(subtotal)
     discount = money(min(discount, subtotal))
@@ -30,7 +32,7 @@ def calculate_totals(subtotal: Decimal, discount: Decimal = Decimal("0")) -> Ord
     shipping = (
         Decimal("0.00") if taxable >= FREE_SHIPPING_THRESHOLD or taxable == 0 else STANDARD_SHIPPING_FEE
     )
-    tax = money(taxable * TAX_RATE)
+    tax = money(taxable * tax_rate)
     return OrderTotals(
         subtotal=subtotal,
         discount_total=discount,

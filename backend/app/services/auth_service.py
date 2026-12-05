@@ -19,7 +19,7 @@ from app.core.security import (
 from app.models import Notification, RefreshToken, Role, User, UserCredential
 from app.models.enums import NotificationType, Persona, RoleName
 from app.schemas.auth import DemoAccount, RegisterRequest
-from app.services import audit_service
+from app.services import audit_service, behaviour_service
 from app.services.settings_service import get_setting
 
 
@@ -160,6 +160,7 @@ def authenticate(db: Session, identifier: str, password: str, client: ClientInfo
         raise
 
     assert credential is not None
+    behaviour_service.persona_delay(user, "slow_login")
     credential.failed_login_attempts = 0
     user.last_login_at = datetime.now(UTC)
     tokens = _issue_tokens(db, user, client)

@@ -12,6 +12,10 @@ addopts = "-ra"
 line-length = 110
 target-version = "py312"
 
+[tool.ruff.format]
+# Applied migrations are history: never rewrite them, not even for formatting.
+exclude = ["alembic/versions/*"]
+
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "SIM"]
 ignore = ["B008"]  # FastAPI dependency injection uses calls in defaults

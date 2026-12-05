@@ -7,7 +7,7 @@ application cannot use.
 """
 
 from dataclasses import dataclass
-from typing import Annotated, Any
+from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, TypeAdapter, ValidationError
 from sqlalchemy import select
@@ -30,13 +30,26 @@ class _ChaosConfig(BaseModel):
     model_config = ConfigDict(extra="forbid")
     failure_rate: int = Field(0, ge=0, le=100)
     timeout_rate: int = Field(0, ge=0, le=100)
-    timeout_ms: int = Field(30000, ge=1000, le=120000)
+    timeout_ms: int = Field(10000, ge=100, le=120000)
     endpoint_failures: dict[str, Annotated[int, Field(ge=0, le=100)]] = Field(default_factory=dict)
+    # True: the request is processed (side effects happen) and only then answered with 500.
+    fail_after_processing: bool = False
+    # Set to make the sequence of failures repeatable.
+    seed: int | None = None
 
 
 class _BrokenConfig(BaseModel):
     model_config = ConfigDict(extra="forbid")
     defects: list[str] = Field(default_factory=list)
+
+
+class _PersonaConfig(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    enabled: bool = True
+    performance_glitch_delay_ms: int = Field(3000, ge=0, le=30000)
+
+
+BehaviourMode = Literal["normal", "slow", "unstable", "broken", "clean", "custom"]
 
 
 @dataclass(frozen=True)
@@ -87,9 +100,9 @@ SETTINGS: dict[str, SettingSpec] = {
     "behaviour.mode": _spec(
         "normal",
         "behaviour",
-        "Active behaviour profile: normal, slow, unstable, broken or clean.",
+        "Active behaviour mode: normal, slow, unstable, broken, clean or custom (several combined).",
         True,
-        str,
+        BehaviourMode,
         editable=False,
     ),
     "behaviour.slow": _spec(
@@ -101,7 +114,14 @@ SETTINGS: dict[str, SettingSpec] = {
         editable=False,
     ),
     "behaviour.chaos": _spec(
-        {"failure_rate": 0, "timeout_rate": 0, "timeout_ms": 30000, "endpoint_failures": {}},
+        {
+            "failure_rate": 0,
+            "timeout_rate": 0,
+            "timeout_ms": 10000,
+            "endpoint_failures": {},
+            "fail_after_processing": False,
+            "seed": None,
+        },
         "behaviour",
         "Failure simulation: failure and timeout percentages, optionally per endpoint.",
         False,
@@ -114,6 +134,14 @@ SETTINGS: dict[str, SettingSpec] = {
         "List of intentionally enabled business or UI defects.",
         False,
         _BrokenConfig,
+        editable=False,
+    ),
+    "behaviour.personas": _spec(
+        {"enabled": True, "performance_glitch_delay_ms": 3000},
+        "behaviour",
+        "Persona behaviours (problem_user, error_user ...). Off in the clean profile.",
+        False,
+        _PersonaConfig,
         editable=False,
     ),
     "store.low_stock_threshold_default": _spec(
@@ -276,6 +304,20 @@ def set_setting(db: Session, key: str, value: Any, actor: User | None, *, source
     db.commit()
     db.refresh(row)
     return _view(db, key, spec, row)
+
+
+def store_managed(db: Session, key: str, value: Any, actor: User | None) -> None:
+    """Validate and stage a Behaviour Controller key. The caller audits and commits."""
+    spec = _spec_for(key)
+    new_value = validate_value(key, value)
+    row = db.get(ApplicationSetting, key, with_for_update=True)
+    if row is None:
+        row = ApplicationSetting(
+            key=key, category=spec.category, description=spec.description, is_public=spec.is_public
+        )
+        db.add(row)
+    row.value = new_value
+    row.updated_by_id = actor.id if actor else None
 
 
 def reset_setting(db: Session, key: str, actor: User | None, *, source: str = "api") -> SettingView:

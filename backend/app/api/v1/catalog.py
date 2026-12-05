@@ -5,9 +5,10 @@ from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, Query, Response, status
 
-from app.api.deps import CurrentUser, DbSession, require_permissions
+from app.api.deps import CurrentUser, DbSession, OptionalUser, require_permissions
 from app.core.permissions import Perm
 from app.models import User
+from app.models.enums import Persona
 from app.schemas.catalog import (
     CategoryNode,
     ProductDetail,
@@ -21,7 +22,7 @@ from app.schemas.catalog import (
     ReviewUpdate,
 )
 from app.schemas.common import Page, error_responses
-from app.services import catalog_service, review_service
+from app.services import behaviour_service, catalog_service, review_service
 
 router = APIRouter(tags=["Catalog"])
 reviews_router = APIRouter(tags=["Reviews"])
@@ -53,6 +54,7 @@ def get_category(slug: str, db: DbSession) -> CategoryNode:
 )
 def list_products(
     db: DbSession,
+    user: OptionalUser,
     q: Annotated[
         str | None, Query(max_length=100, description="Matches name, brand, SKU or description")
     ] = None,
@@ -73,6 +75,11 @@ def list_products(
     `min_price` greater than `max_price` returns **422 INVALID_PRICE_RANGE**; an unknown
     `category` returns **404 CATEGORY_NOT_FOUND**.
     """
+    behaviour_service.persona_delay(user, "slow_product_list")
+    if sort != ProductSort.FEATURED and behaviour_service.persona_active(
+        user, Persona.PROBLEM, "sort_ignored"
+    ):
+        sort = ProductSort.FEATURED
     return catalog_service.list_products(
         db,
         page,
@@ -100,8 +107,9 @@ def product_facets(db: DbSession) -> ProductFacets:
     summary="Product details",
     responses=error_responses(404),
 )
-def get_product(product_id: int, db: DbSession) -> ProductDetail:
+def get_product(product_id: int, db: DbSession, user: OptionalUser) -> ProductDetail:
     """Inactive products return **404 PRODUCT_NOT_FOUND**."""
+    behaviour_service.persona_delay(user, "slow_product_detail")
     return catalog_service.get_product(db, product_id)
 
 

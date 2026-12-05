@@ -11,6 +11,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
+import { usePersonaBehaviour } from "@/hooks/useBehaviour";
 import { cn } from "@/lib/utils";
 
 /** The seed data ships without photos, so each product gets a generated tile based on its category. */
@@ -38,11 +39,13 @@ interface ProductImageProps {
 }
 
 export function ProductImage({ name, categorySlugs, imageUrl, className, iconClassName }: ProductImageProps) {
-  if (imageUrl) {
+  // problem_user: every product shows the same placeholder image.
+  const sameImage = usePersonaBehaviour("problem_user");
+  if (imageUrl && !sameImage) {
     return <img src={imageUrl} alt={name} className={cn("aspect-square w-full object-cover", className)} loading="lazy" />;
   }
   // Sub-categories (audio, wearables) are more specific than their parent, so they win.
-  const slug = PRIORITY.find((key) => categorySlugs.includes(key));
+  const slug = sameImage ? undefined : PRIORITY.find((key) => categorySlugs.includes(key));
   const style = (slug && STYLES[slug]) || FALLBACK;
   const Icon = style.icon;
   return (

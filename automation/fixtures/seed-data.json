@@ -1,0 +1,1206 @@
+{
+  "version": 1,
+  "description": "Deterministic seed data. Regenerate with `make fixtures` after changing the seed.",
+  "users": [
+    {
+      "id": 1,
+      "username": "standard_user",
+      "email": "standard_user@playground.example.com",
+      "first_name": "Alex",
+      "last_name": "Carter",
+      "persona": "standard_user",
+      "is_active": true,
+      "is_locked": false,
+      "roles": [
+        "customer"
+      ]
+    },
+    {
+      "id": 2,
+      "username": "locked_out_user",
+      "email": "locked_out_user@playground.example.com",
+      "first_name": "Lena",
+      "last_name": "Lockwood",
+      "persona": "locked_out_user",
+      "is_active": true,
+      "is_locked": true,
+      "roles": [
+        "customer"
+      ]
+    },
+    {
+      "id": 3,
+      "username": "problem_user",
+      "email": "problem_user@playground.example.com",
+      "first_name": "Priya",
+      "last_name": "Patel",
+      "persona": "problem_user",
+      "is_active": true,
+      "is_locked": false,
+      "roles": [
+        "customer"
+      ]
+    },
+    {
+      "id": 4,
+      "username": "performance_glitch_user",
+      "email": "performance_glitch_user@playground.example.com",
+      "first_name": "Marcus",
+      "last_name": "Reed",
+      "persona": "performance_glitch_user",
+      "is_active": true,
+      "is_locked": false,
+      "roles": [
+        "customer"
+      ]
+    },
+    {
+      "id": 5,
+      "username": "error_user",
+      "email": "error_user@playground.example.com",
+      "first_name": "Erin",
+      "last_name": "Wells",
+      "persona": "error_user",
+      "is_active": true,
+      "is_locked": false,
+      "roles": [
+        "customer"
+      ]
+    },
+    {
+      "id": 6,
+      "username": "visual_user",
+      "email": "visual_user@playground.example.com",
+      "first_name": "Vivian",
+      "last_name": "Hale",
+      "persona": "visual_user",
+      "is_active": true,
+      "is_locked": false,
+      "roles": [
+        "customer"
+      ]
+    },
+    {
+      "id": 7,
+      "username": "admin_user",
+      "email": "admin_user@playground.example.com",
+      "first_name": "Adrian",
+      "last_name": "Stone",
+      "persona": "admin_user",
+      "is_active": true,
+      "is_locked": false,
+      "roles": [
+        "admin"
+      ]
+    },
+    {
+      "id": 8,
+      "username": "support_user",
+      "email": "support_user@playground.example.com",
+      "first_name": "Sofia",
+      "last_name": "Ramirez",
+      "persona": null,
+      "is_active": true,
+      "is_locked": false,
+      "roles": [
+        "support"
+      ]
+    },
+    {
+      "id": 9,
+      "username": "olivia_martin",
+      "email": "olivia.martin@example.com",
+      "first_name": "Olivia",
+      "last_name": "Martin",
+      "persona": null,
+      "is_active": true,
+      "is_locked": false,
+      "roles": [
+        "customer"
+      ]
+    },
+    {
+      "id": 10,
+      "username": "noah_kim",
+      "email": "noah.kim@example.com",
+      "first_name": "Noah",
+      "last_name": "Kim",
+      "persona": null,
+      "is_active": true,
+      "is_locked": false,
+      "roles": [
+        "customer"
+      ]
+    },
+    {
+      "id": 11,
+      "username": "emma_garcia",
+      "email": "emma.garcia@example.com",
+      "first_name": "Emma",
+      "last_name": "Garcia",
+      "persona": null,
+      "is_active": true,
+      "is_locked": false,
+      "roles": [
+        "customer"
+      ]
+    },
+    {
+      "id": 12,
+      "username": "liam_oconnor",
+      "email": "liam.oconnor@example.com",
+      "first_name": "Liam",
+      "last_name": "O'Connor",
+      "persona": null,
+      "is_active": true,
+      "is_locked": false,
+      "roles": [
+        "customer"
+      ]
+    },
+    {
+      "id": 13,
+      "username": "sophia_nguyen",
+      "email": "sophia.nguyen@example.com",
+      "first_name": "Sophia",
+      "last_name": "Nguyen",
+      "persona": null,
+      "is_active": true,
+      "is_locked": false,
+      "roles": [
+        "customer"
+      ]
+    },
+    {
+      "id": 14,
+      "username": "mason_brown",
+      "email": "mason.brown@example.com",
+      "first_name": "Mason",
+      "last_name": "Brown",
+      "persona": null,
+      "is_active": true,
+      "is_locked": false,
+      "roles": [
+        "customer"
+      ]
+    },
+    {
+      "id": 15,
+      "username": "ava_wilson",
+      "email": "ava.wilson@example.com",
+      "first_name": "Ava",
+      "last_name": "Wilson",
+      "persona": null,
+      "is_active": true,
+      "is_locked": false,
+      "roles": [
+        "customer"
+      ]
+    },
+    {
+      "id": 16,
+      "username": "ethan_davis",
+      "email": "ethan.davis@example.com",
+      "first_name": "Ethan",
+      "last_name": "Davis",
+      "persona": null,
+      "is_active": false,
+      "is_locked": false,
+      "roles": [
+        "customer"
+      ]
+    }
+  ],
+  "products": [
+    {
+      "id": 1,
+      "sku": "AUD-001",
+      "name": "SoundPro X1 Wireless Headphones",
+      "slug": "soundpro-x1-wireless-headphones-aud-001",
+      "brand": "Auralis",
+      "price": 89.99,
+      "compare_at_price": 109.99,
+      "is_active": true,
+      "is_featured": true,
+      "quantity_available": 42,
+      "low_stock_threshold": 5,
+      "categories": [
+        "audio",
+        "electronics"
+      ]
+    },
+    {
+      "id": 2,
+      "sku": "AUD-002",
+      "name": "BassBuds Pro Earbuds",
+      "slug": "bassbuds-pro-earbuds-aud-002",
+      "brand": "Auralis",
+      "price": 59.99,
+      "compare_at_price": null,
+      "is_active": true,
+      "is_featured": false,
+      "quantity_available": 120,
+      "low_stock_threshold": 5,
+      "categories": [
+        "audio",
+        "electronics"
+      ]
+    },
+    {
+      "id": 3,
+      "sku": "AUD-003",
+      "name": "Sonic Boom Bluetooth Speaker",
+      "slug": "sonic-boom-bluetooth-speaker-aud-003",
+      "brand": "Volto",
+      "price": 35.99,
+      "compare_at_price": 39.99,
+      "is_active": true,
+      "is_featured": false,
+      "quantity_available": 18,
+      "low_stock_threshold": 5,
+      "categories": [
+        "audio",
+        "electronics"
+      ]
+    },
+    {
+      "id": 4,
+      "sku": "AUD-004",
+      "name": "StudioMonitor Over-Ear Headphones",
+      "slug": "studiomonitor-over-ear-headphones-aud-004",
+      "brand": "Volto",
+      "price": 149.0,
+      "compare_at_price": null,
+      "is_active": true,
+      "is_featured": false,
+      "quantity_available": 4,
+      "low_stock_threshold": 5,
+      "categories": [
+        "audio",
+        "electronics"
+      ]
+    },
+    {
+      "id": 5,
+      "sku": "AUD-005",
+      "name": "PartyWave Portable Speaker",
+      "slug": "partywave-portable-speaker-aud-005",
+      "brand": "Volto",
+      "price": 79.5,
+      "compare_at_price": null,
+      "is_active": true,
+      "is_featured": false,
+      "quantity_available": 0,
+      "low_stock_threshold": 5,
+      "categories": [
+        "audio",
+        "electronics"
+      ]
+    },
+    {
+      "id": 6,
+      "sku": "WEA-001",
+      "name": "Active 5 Smartwatch",
+      "slug": "active-5-smartwatch-wea-001",
+      "brand": "Pulse",
+      "price": 119.99,
+      "compare_at_price": 149.99,
+      "is_active": true,
+      "is_featured": true,
+      "quantity_available": 25,
+      "low_stock_threshold": 5,
+      "categories": [
+        "electronics",
+        "wearables"
+      ]
+    },
+    {
+      "id": 7,
+      "sku": "WEA-002",
+      "name": "FitBand Lite Fitness Tracker",
+      "slug": "fitband-lite-fitness-tracker-wea-002",
+      "brand": "Pulse",
+      "price": 39.99,
+      "compare_at_price": null,
+      "is_active": true,
+      "is_featured": false,
+      "quantity_available": 60,
+      "low_stock_threshold": 5,
+      "categories": [
+        "electronics",
+        "wearables"
+      ]
+    },
+    {
+      "id": 8,
+      "sku": "WEA-003",
+      "name": "TrailMaster GPS Watch",
+      "slug": "trailmaster-gps-watch-wea-003",
+      "brand": "Pulse",
+      "price": 229.0,
+      "compare_at_price": null,
+      "is_active": true,
+      "is_featured": false,
+      "quantity_available": 3,
+      "low_stock_threshold": 5,
+      "categories": [
+        "electronics",
+        "wearables"
+      ]
+    },
+    {
+      "id": 9,
+      "sku": "ELE-001",
+      "name": "Nova 10\" Tablet",
+      "slug": "nova-10-tablet-ele-001",
+      "brand": "Nexa",
+      "price": 249.99,
+      "compare_at_price": null,
+      "is_active": true,
+      "is_featured": true,
+      "quantity_available": 15,
+      "low_stock_threshold": 5,
+      "categories": [
+        "electronics"
+      ]
+    },
+    {
+      "id": 10,
+      "sku": "ELE-002",
+      "name": "PowerCore 20000 Power Bank",
+      "slug": "powercore-20000-power-bank-ele-002",
+      "brand": "Nexa",
+      "price": 29.99,
+      "compare_at_price": null,
+      "is_active": true,
+      "is_featured": false,
+      "quantity_available": 200,
+      "low_stock_threshold": 5,
+      "categories": [
+        "electronics"
+      ]
+    },
+    {
+      "id": 11,
+      "sku": "ELE-003",
+      "name": "SnapCam 4K Action Camera",
+      "slug": "snapcam-4k-action-camera-ele-003",
+      "brand": "Nexa",
+      "price": 189.0,
+      "compare_at_price": 219.0,
+      "is_active": true,
+      "is_featured": false,
+      "quantity_available": 9,
+      "low_stock_threshold": 5,
+      "categories": [
+        "electronics"
+      ]
+    },
+    {
+      "id": 12,
+      "sku": "ELE-004",
+      "name": "ProTouch Wireless Mouse",
+      "slug": "protouch-wireless-mouse-ele-004",
+      "brand": "Keyline",
+      "price": 24.99,
+      "compare_at_price": null,
+      "is_active": true,
+      "is_featured": false,
+      "quantity_available": 75,
+      "low_stock_threshold": 5,
+      "categories": [
+        "electronics"
+      ]
+    },
+    {
+      "id": 13,
+      "sku": "ELE-005",
+      "name": "SilentKeys Mechanical Keyboard",
+      "slug": "silentkeys-mechanical-keyboard-ele-005",
+      "brand": "Keyline",
+      "price": 89.0,
+      "compare_at_price": null,
+      "is_active": true,
+      "is_featured": false,
+      "quantity_available": 0,
+      "low_stock_threshold": 5,
+      "categories": [
+        "electronics"
+      ]
+    },
+    {
+      "id": 14,
+      "sku": "ELE-006",
+      "name": "UltraView 27\" Monitor",
+      "slug": "ultraview-27-monitor-ele-006",
+      "brand": "Keyline",
+      "price": 299.99,
+      "compare_at_price": 349.99,
+      "is_active": true,
+      "is_featured": false,
+      "quantity_available": 7,
+      "low_stock_threshold": 5,
+      "categories": [
+        "electronics"
+      ]
+    },
+    {
+      "id": 15,
+      "sku": "HOM-001",
+      "name": "BrewMaster Coffee Maker",
+      "slug": "brewmaster-coffee-maker-hom-001",
+      "brand": "CasaPlus",
+      "price": 64.99,
+      "compare_at_price": null,
+      "is_active": true,
+      "is_featured": false,
+      "quantity_available": 30,
+      "low_stock_threshold": 5,
+      "categories": [
+        "home-kitchen"
+      ]
+    },
+    {
+      "id": 16,
+      "sku": "HOM-002",
+      "name": "ChefPro Knife Set (5 pcs)",
+      "slug": "chefpro-knife-set-5-pcs-hom-002",
+      "brand": "CasaPlus",
+      "price": 49.99,
+      "compare_at_price": null,
+      "is_active": true,
+      "is_featured": false,
+      "quantity_available": 22,
+      "low_stock_threshold": 5,
+      "categories": [
+        "home-kitchen"
+      ]
+    },
+    {
+      "id": 17,
+      "sku": "HOM-003",
+      "name": "AeroCrisp Air Fryer",
+      "slug": "aerocrisp-air-fryer-hom-003",
+      "brand": "CasaPlus",
+      "price": 99.99,
+      "compare_at_price": 129.99,
+      "is_active": true,
+      "is_featured": true,
+      "quantity_available": 14,
+      "low_stock_threshold": 5,
+      "categories": [
+        "home-kitchen"
+      ]
+    },
+    {
+      "id": 18,
+      "sku": "HOM-004",
+      "name": "Lumi Smart LED Bulb (2-pack)",
+      "slug": "lumi-smart-led-bulb-2-pack-hom-004",
+      "brand": "Lumi",
+      "price": 19.99,
+      "compare_at_price": null,
+      "is_active": true,
+      "is_featured": false,
+      "quantity_available": 150,
+      "low_stock_threshold": 5,
+      "categories": [
+        "electronics",
+        "home-kitchen"
+      ]
+    },
+    {
+      "id": 19,
+      "sku": "HOM-005",
+      "name": "CozyKnit Throw Blanket",
+      "slug": "cozyknit-throw-blanket-hom-005",
+      "brand": "Hearth",
+      "price": 34.5,
+      "compare_at_price": null,
+      "is_active": true,
+      "is_featured": false,
+      "quantity_available": 2,
+      "low_stock_threshold": 5,
+      "categories": [
+        "home-kitchen"
+      ]
+    },
+    {
+      "id": 20,
+      "sku": "HOM-006",
+      "name": "PureMist Humidifier",
+      "slug": "puremist-humidifier-hom-006",
+      "brand": "Lumi",
+      "price": 44.0,
+      "compare_at_price": null,
+      "is_active": true,
+      "is_featured": false,
+      "quantity_available": 0,
+      "low_stock_threshold": 5,
+      "categories": [
+        "home-kitchen"
+      ]
+    },
+    {
+      "id": 21,
+      "sku": "HOM-007",
+      "name": "Ultra-Comfort Ergonomic Memory Foam Office Chair Cushion with Lumbar Support and Cooling Gel Layer",
+      "slug": "ultra-comfort-ergonomic-memory-foam-office-chair-cushion-with-lumbar-support-and-cooling-gel-layer-hom-007",
+      "brand": "Hearth",
+      "price": 59.99,
+      "compare_at_price": null,
+      "is_active": true,
+      "is_featured": false,
+      "quantity_available": 19,
+      "low_stock_threshold": 5,
+      "categories": [
+        "home-kitchen"
+      ]
+    },
+    {
+      "id": 22,
+      "sku": "SPO-001",
+      "name": "Urban X1 Running Shoes",
+      "slug": "urban-x1-running-shoes-spo-001",
+      "brand": "Stride",
+      "price": 74.99,
+      "compare_at_price": null,
+      "is_active": true,
+      "is_featured": true,
+      "quantity_available": 40,
+      "low_stock_threshold": 5,
+      "categories": [
+        "clothing",
+        "sports-outdoors"
+      ]
+    },
+    {
+      "id": 23,
+      "sku": "SPO-002",
+      "name": "FlexGrip Yoga Mat",
+      "slug": "flexgrip-yoga-mat-spo-002",
+      "brand": "Stride",
+      "price": 25.0,
+      "compare_at_price": null,
+      "is_active": true,
+      "is_featured": false,
+      "quantity_available": 85,
+      "low_stock_threshold": 5,
+      "categories": [
+        "sports-outdoors"
+      ]
+    },
+    {
+      "id": 24,
+      "sku": "SPO-003",
+      "name": "Summit 30L Hiking Backpack",
+      "slug": "summit-30l-hiking-backpack-spo-003",
+      "brand": "Ridgeline",
+      "price": 69.99,
+      "compare_at_price": 84.99,
+      "is_active": true,
+      "is_featured": false,
+      "quantity_available": 12,
+      "low_stock_threshold": 5,
+      "categories": [
+        "bags-accessories",
+        "sports-outdoors"
+      ]
+    },
+    {
+      "id": 25,
+      "sku": "SPO-004",
+      "name": "HydroSteel Water Bottle 1L",
+      "slug": "hydrosteel-water-bottle-1l-spo-004",
+      "brand": "Ridgeline",
+      "price": 18.99,
+      "compare_at_price": null,
+      "is_active": true,
+      "is_featured": false,
+      "quantity_available": 300,
+      "low_stock_threshold": 5,
+      "categories": [
+        "sports-outdoors"
+      ]
+    },
+    {
+      "id": 26,
+      "sku": "SPO-005",
+      "name": "Adjustable Dumbbell Set 20kg",
+      "slug": "adjustable-dumbbell-set-20kg-spo-005",
+      "brand": "IronCore",
+      "price": 139.0,
+      "compare_at_price": null,
+      "is_active": true,
+      "is_featured": false,
+      "quantity_available": 5,
+      "low_stock_threshold": 5,
+      "categories": [
+        "sports-outdoors"
+      ]
+    },
+    {
+      "id": 27,
+      "sku": "CLO-001",
+      "name": "Essential Cotton T-Shirt",
+      "slug": "essential-cotton-t-shirt-clo-001",
+      "brand": "Threadline",
+      "price": 14.99,
+      "compare_at_price": 19.99,
+      "is_active": true,
+      "is_featured": false,
+      "quantity_available": 250,
+      "low_stock_threshold": 5,
+      "categories": [
+        "clothing"
+      ]
+    },
+    {
+      "id": 28,
+      "sku": "CLO-002",
+      "name": "Classic Denim Jacket",
+      "slug": "classic-denim-jacket-clo-002",
+      "brand": "Threadline",
+      "price": 79.0,
+      "compare_at_price": null,
+      "is_active": true,
+      "is_featured": false,
+      "quantity_available": 16,
+      "low_stock_threshold": 5,
+      "categories": [
+        "clothing"
+      ]
+    },
+    {
+      "id": 29,
+      "sku": "CLO-003",
+      "name": "All-Weather Rain Jacket",
+      "slug": "all-weather-rain-jacket-clo-003",
+      "brand": "Ridgeline",
+      "price": 99.0,
+      "compare_at_price": null,
+      "is_active": true,
+      "is_featured": false,
+      "quantity_available": 1,
+      "low_stock_threshold": 5,
+      "categories": [
+        "clothing",
+        "sports-outdoors"
+      ]
+    },
+    {
+      "id": 30,
+      "sku": "CLO-004",
+      "name": "Merino Wool Socks (3-pack)",
+      "slug": "merino-wool-socks-3-pack-clo-004",
+      "brand": "Threadline",
+      "price": 22.0,
+      "compare_at_price": null,
+      "is_active": true,
+      "is_featured": false,
+      "quantity_available": 95,
+      "low_stock_threshold": 5,
+      "categories": [
+        "clothing"
+      ]
+    },
+    {
+      "id": 31,
+      "sku": "ACC-001",
+      "name": "Explorer Laptop Backpack",
+      "slug": "explorer-laptop-backpack-acc-001",
+      "brand": "Ridgeline",
+      "price": 42.49,
+      "compare_at_price": 49.99,
+      "is_active": true,
+      "is_featured": false,
+      "quantity_available": 33,
+      "low_stock_threshold": 5,
+      "categories": [
+        "bags-accessories"
+      ]
+    },
+    {
+      "id": 32,
+      "sku": "ACC-002",
+      "name": "Polarized Sunglasses",
+      "slug": "polarized-sunglasses-acc-002",
+      "brand": "Solis",
+      "price": 28.99,
+      "compare_at_price": null,
+      "is_active": true,
+      "is_featured": false,
+      "quantity_available": 47,
+      "low_stock_threshold": 5,
+      "categories": [
+        "bags-accessories"
+      ]
+    },
+    {
+      "id": 33,
+      "sku": "ACC-003",
+      "name": "Leather Card Wallet",
+      "slug": "leather-card-wallet-acc-003",
+      "brand": "Solis",
+      "price": 32.0,
+      "compare_at_price": null,
+      "is_active": true,
+      "is_featured": false,
+      "quantity_available": 28,
+      "low_stock_threshold": 5,
+      "categories": [
+        "bags-accessories"
+      ]
+    },
+    {
+      "id": 34,
+      "sku": "ACC-004",
+      "name": "ProTech Phone Case",
+      "slug": "protech-phone-case-acc-004",
+      "brand": "Nexa",
+      "price": 15.99,
+      "compare_at_price": null,
+      "is_active": true,
+      "is_featured": false,
+      "quantity_available": 110,
+      "low_stock_threshold": 5,
+      "categories": [
+        "bags-accessories",
+        "electronics"
+      ]
+    },
+    {
+      "id": 35,
+      "sku": "ACC-005",
+      "name": "Playground Sticker Pack",
+      "slug": "playground-sticker-pack-acc-005",
+      "brand": "Inkwell Press",
+      "price": 0.0,
+      "compare_at_price": null,
+      "is_active": true,
+      "is_featured": false,
+      "quantity_available": 500,
+      "low_stock_threshold": 5,
+      "categories": [
+        "bags-accessories"
+      ]
+    },
+    {
+      "id": 36,
+      "sku": "BOO-001",
+      "name": "Testing in Practice (Paperback)",
+      "slug": "testing-in-practice-paperback-boo-001",
+      "brand": "Inkwell Press",
+      "price": 39.95,
+      "compare_at_price": null,
+      "is_active": true,
+      "is_featured": false,
+      "quantity_available": 20,
+      "low_stock_threshold": 5,
+      "categories": [
+        "books-stationery"
+      ]
+    },
+    {
+      "id": 37,
+      "sku": "BOO-002",
+      "name": "Dot-Grid Notebook A5",
+      "slug": "dot-grid-notebook-a5-boo-002",
+      "brand": "Inkwell Press",
+      "price": 12.5,
+      "compare_at_price": null,
+      "is_active": true,
+      "is_featured": false,
+      "quantity_available": 140,
+      "low_stock_threshold": 5,
+      "categories": [
+        "books-stationery"
+      ]
+    },
+    {
+      "id": 38,
+      "sku": "BOO-003",
+      "name": "Gel Pen Set (12 colours)",
+      "slug": "gel-pen-set-12-colours-boo-003",
+      "brand": "Inkwell Press",
+      "price": 9.99,
+      "compare_at_price": null,
+      "is_active": true,
+      "is_featured": false,
+      "quantity_available": 64,
+      "low_stock_threshold": 5,
+      "categories": [
+        "books-stationery"
+      ]
+    },
+    {
+      "id": 39,
+      "sku": "BOO-004",
+      "name": "Vintage Brass Desk Lamp",
+      "slug": "vintage-brass-desk-lamp-boo-004",
+      "brand": "Lumi",
+      "price": 54.0,
+      "compare_at_price": null,
+      "is_active": false,
+      "is_featured": false,
+      "quantity_available": 10,
+      "low_stock_threshold": 5,
+      "categories": [
+        "books-stationery",
+        "home-kitchen"
+      ]
+    }
+  ],
+  "categories": [
+    {
+      "id": 1,
+      "slug": "electronics",
+      "name": "Electronics",
+      "parent": null,
+      "active_product_count": 16
+    },
+    {
+      "id": 7,
+      "slug": "audio",
+      "name": "Audio",
+      "parent": "electronics",
+      "active_product_count": 5
+    },
+    {
+      "id": 8,
+      "slug": "wearables",
+      "name": "Wearables",
+      "parent": "electronics",
+      "active_product_count": 3
+    },
+    {
+      "id": 2,
+      "slug": "home-kitchen",
+      "name": "Home & Kitchen",
+      "parent": null,
+      "active_product_count": 7
+    },
+    {
+      "id": 3,
+      "slug": "sports-outdoors",
+      "name": "Sports & Outdoors",
+      "parent": null,
+      "active_product_count": 6
+    },
+    {
+      "id": 4,
+      "slug": "clothing",
+      "name": "Clothing",
+      "parent": null,
+      "active_product_count": 5
+    },
+    {
+      "id": 5,
+      "slug": "bags-accessories",
+      "name": "Bags & Accessories",
+      "parent": null,
+      "active_product_count": 6
+    },
+    {
+      "id": 6,
+      "slug": "books-stationery",
+      "name": "Books & Stationery",
+      "parent": null,
+      "active_product_count": 3
+    }
+  ],
+  "orders": [
+    {
+      "id": 1,
+      "order_number": "ORD-100001",
+      "username": "ethan_davis",
+      "status": "delivered",
+      "grand_total": 269.99,
+      "item_count": 1,
+      "payment_statuses": [
+        "captured"
+      ]
+    },
+    {
+      "id": 2,
+      "order_number": "ORD-100002",
+      "username": "standard_user",
+      "status": "delivered",
+      "grand_total": 149.01,
+      "item_count": 3,
+      "payment_statuses": [
+        "captured"
+      ]
+    },
+    {
+      "id": 3,
+      "order_number": "ORD-100003",
+      "username": "olivia_martin",
+      "status": "delivered",
+      "grand_total": 146.86,
+      "item_count": 2,
+      "payment_statuses": [
+        "captured"
+      ]
+    },
+    {
+      "id": 4,
+      "order_number": "ORD-100004",
+      "username": "noah_kim",
+      "status": "delivered",
+      "grand_total": 155.51,
+      "item_count": 4,
+      "payment_statuses": [
+        "captured"
+      ]
+    },
+    {
+      "id": 5,
+      "order_number": "ORD-100005",
+      "username": "locked_out_user",
+      "status": "delivered",
+      "grand_total": 32.99,
+      "item_count": 1,
+      "payment_statuses": [
+        "captured"
+      ]
+    },
+    {
+      "id": 6,
+      "order_number": "ORD-100006",
+      "username": "emma_garcia",
+      "status": "delivered",
+      "grand_total": 97.17,
+      "item_count": 3,
+      "payment_statuses": [
+        "captured"
+      ]
+    },
+    {
+      "id": 7,
+      "order_number": "ORD-100007",
+      "username": "problem_user",
+      "status": "delivered",
+      "grand_total": 51.88,
+      "item_count": 1,
+      "payment_statuses": [
+        "captured"
+      ]
+    },
+    {
+      "id": 8,
+      "order_number": "ORD-100008",
+      "username": "standard_user",
+      "status": "delivered",
+      "grand_total": 83.65,
+      "item_count": 4,
+      "payment_statuses": [
+        "captured"
+      ]
+    },
+    {
+      "id": 9,
+      "order_number": "ORD-100009",
+      "username": "performance_glitch_user",
+      "status": "delivered",
+      "grand_total": 38.38,
+      "item_count": 1,
+      "payment_statuses": [
+        "captured"
+      ]
+    },
+    {
+      "id": 10,
+      "order_number": "ORD-100010",
+      "username": "liam_oconnor",
+      "status": "delivered",
+      "grand_total": 129.58,
+      "item_count": 2,
+      "payment_statuses": [
+        "captured"
+      ]
+    },
+    {
+      "id": 11,
+      "order_number": "ORD-100011",
+      "username": "sophia_nguyen",
+      "status": "delivered",
+      "grand_total": 96.08,
+      "item_count": 4,
+      "payment_statuses": [
+        "captured"
+      ]
+    },
+    {
+      "id": 12,
+      "order_number": "ORD-100012",
+      "username": "error_user",
+      "status": "delivered",
+      "grand_total": 106.92,
+      "item_count": 1,
+      "payment_statuses": [
+        "captured"
+      ]
+    },
+    {
+      "id": 13,
+      "order_number": "ORD-100013",
+      "username": "olivia_martin",
+      "status": "processing",
+      "grand_total": 70.19,
+      "item_count": 1,
+      "payment_statuses": [
+        "captured"
+      ]
+    },
+    {
+      "id": 14,
+      "order_number": "ORD-100014",
+      "username": "visual_user",
+      "status": "delivered",
+      "grand_total": 40.55,
+      "item_count": 1,
+      "payment_statuses": [
+        "captured"
+      ]
+    },
+    {
+      "id": 15,
+      "order_number": "ORD-100015",
+      "username": "mason_brown",
+      "status": "delivered",
+      "grand_total": 75.59,
+      "item_count": 1,
+      "payment_statuses": [
+        "captured"
+      ]
+    },
+    {
+      "id": 16,
+      "order_number": "ORD-100016",
+      "username": "standard_user",
+      "status": "shipped",
+      "grand_total": 32.98,
+      "item_count": 1,
+      "payment_statuses": [
+        "captured"
+      ]
+    },
+    {
+      "id": 17,
+      "order_number": "ORD-100017",
+      "username": "ava_wilson",
+      "status": "delivered",
+      "grand_total": 102.05,
+      "item_count": 2,
+      "payment_statuses": [
+        "captured"
+      ]
+    },
+    {
+      "id": 18,
+      "order_number": "ORD-100018",
+      "username": "noah_kim",
+      "status": "refunded",
+      "grand_total": 204.12,
+      "item_count": 1,
+      "payment_statuses": [
+        "refunded"
+      ]
+    },
+    {
+      "id": 19,
+      "order_number": "ORD-100019",
+      "username": "standard_user",
+      "status": "cancelled",
+      "grand_total": 107.99,
+      "item_count": 1,
+      "payment_statuses": [
+        "refunded"
+      ]
+    },
+    {
+      "id": 20,
+      "order_number": "ORD-100020",
+      "username": "mason_brown",
+      "status": "cancelled",
+      "grand_total": 49.18,
+      "item_count": 1,
+      "payment_statuses": [
+        "refunded"
+      ]
+    },
+    {
+      "id": 21,
+      "order_number": "ORD-100021",
+      "username": "emma_garcia",
+      "status": "confirmed",
+      "grand_total": 85.32,
+      "item_count": 1,
+      "payment_statuses": [
+        "authorized"
+      ]
+    },
+    {
+      "id": 22,
+      "order_number": "ORD-100022",
+      "username": "liam_oconnor",
+      "status": "payment_failed",
+      "grand_total": 323.99,
+      "item_count": 1,
+      "payment_statuses": [
+        "failed"
+      ]
+    },
+    {
+      "id": 23,
+      "order_number": "ORD-100023",
+      "username": "sophia_nguyen",
+      "status": "pending",
+      "grand_total": 27.57,
+      "item_count": 3,
+      "payment_statuses": [
+        "pending"
+      ]
+    },
+    {
+      "id": 24,
+      "order_number": "ORD-100024",
+      "username": "ava_wilson",
+      "status": "shipped",
+      "grand_total": 44.86,
+      "item_count": 1,
+      "payment_statuses": [
+        "captured"
+      ]
+    }
+  ],
+  "counts": {
+    "users": 16,
+    "products": 39,
+    "active_products": 38,
+    "categories": 8,
+    "orders": 24
+  },
+  "test_cards": {
+    "approved": [
+      "4242 4242 4242 4242",
+      "5555 5555 5555 4444",
+      "3782 822463 10005"
+    ],
+    "declined": {
+      "4000 0000 0000 0002": "Card declined.",
+      "4000 0000 0000 9995": "Card declined: insufficient funds.",
+      "4000 0000 0000 0069": "Card declined: the card has expired.",
+      "4000 0000 0000 0127": "Card declined: incorrect CVC."
+    },
+    "invalid_luhn": "4242 4242 4242 4241"
+  },
+  "store_rules": {
+    "tax_rate": 0.08,
+    "free_shipping_threshold": 50.0,
+    "standard_shipping_fee": 5.99,
+    "max_quantity_per_item": 10,
+    "return_window_days": 30
+  }
+}

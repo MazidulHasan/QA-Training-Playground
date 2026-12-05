@@ -104,9 +104,42 @@ curl -s -X DELETE http://localhost:8080/api/v1/admin/settings/sql_practice.max_r
 A value of the wrong type or outside its range returns `422 INVALID_SETTING_VALUE`; an unknown
 key returns `404 SETTING_NOT_FOUND`; `behaviour.*` keys return `409 SETTING_NOT_EDITABLE`.
 
+## Behaviour Controller
+
+Admin-only endpoints that switch the training simulation. Reading needs `settings:read`,
+changing needs `behaviour:control`, resetting the database also needs `database:reset`.
+They are never slowed down or failed by the simulation itself, so they always work.
+
+```bash
+ADMIN=...   # access token of admin_user
+H=(-H "Authorization: Bearer $ADMIN" -H 'Content-Type: application/json')
+curl -s http://localhost:8080/api/v1/admin/behaviour "${H[@]}"                          # mode + configuration
+curl -s -X POST http://localhost:8080/api/v1/admin/behaviour/profiles/slow "${H[@]}" -d '{"delay_ms": 2000}'
+curl -s -X PUT  http://localhost:8080/api/v1/admin/behaviour/slow "${H[@]}"   -d '{"api_delay_ms": 0, "endpoint_delays": {"/api/v1/products": 3000}}'
+curl -s -X PUT  http://localhost:8080/api/v1/admin/behaviour/chaos "${H[@]}"   -d '{"failure_rate": 20, "timeout_rate": 5, "timeout_ms": 10000, "seed": 42}'
+curl -s -X PUT  http://localhost:8080/api/v1/admin/behaviour/broken "${H[@]}" -d '{"defects": ["cart_tax_miscalculated"]}'
+curl -s -X POST http://localhost:8080/api/v1/admin/behaviour/profiles/clean "${H[@]}"     # back to a predictable state
+curl -s "http://localhost:8080/api/v1/admin/behaviour/events?limit=20" "${H[@]}"          # what was simulated
+curl -s -X POST http://localhost:8080/api/v1/admin/behaviour/reset-database "${H[@]}" -d '{"confirm": "RESET"}'
+```
+
+| What you see | Meaning |
+|---|---|
+| `X-Simulated-Behaviour` response header | Every simulated effect on that request, e.g. `slow:1500ms`, `chaos:500`, `defect:cart_tax_miscalculated`, `persona:error_user:cart_remove_fails`. Absent on unaffected requests. |
+| `500 INTERNAL_ERROR` | Injected failure (unstable mode), or an `error_user` controlled error. Same body as a real server error. |
+| `504 GATEWAY_TIMEOUT` | Injected timeout: the server waited `timeout_ms` first. |
+| `502 PAYMENT_GATEWAY_ERROR` | `error_user` paying by card. |
+| `422 UNKNOWN_DEFECT` / `404 UNKNOWN_PROFILE` | Invalid Behaviour Controller input. |
+| `403 DESTRUCTIVE_OPERATIONS_DISABLED` | Database reset on an environment that does not allow it. |
+
+`GET /config/public` (no login) has a `behaviour` block with the current `mode`, the active
+`ui_defects` and `personas_enabled`, so a test can check the environment before it starts.
+Modes, defects and personas are described in [USER_PERSONAS.md](USER_PERSONAS.md) and
+[ARCHITECTURE.md](ARCHITECTURE.md#11-behaviour-controller).
+
 ## Endpoint catalogue
 
-102 operations, grouped as in Swagger. Generated from the OpenAPI document.
+111 operations, grouped as in Swagger. Generated from the OpenAPI document.
 
 ### Health
 
@@ -325,3 +358,16 @@ key returns `404 SETTING_NOT_FOUND`; `behaviour.*` keys return `409 SETTING_NOT_
 | `PUT` | `/api/v1/admin/settings/{key}` | Change a setting or feature flag |
 | `DELETE` | `/api/v1/admin/settings/{key}` | Reset a setting to its default |
 
+### Admin: Behaviour
+
+| Method | Path | Summary |
+|---|---|---|
+| `GET` | `/api/v1/admin/behaviour` | Current behaviour configuration |
+| `POST` | `/api/v1/admin/behaviour/profiles/{name}` | Apply a named profile |
+| `PUT` | `/api/v1/admin/behaviour/slow` | Configure latency (slow mode) |
+| `PUT` | `/api/v1/admin/behaviour/chaos` | Configure failure injection (unstable mode) |
+| `PUT` | `/api/v1/admin/behaviour/broken` | Choose intentional defects (broken mode) |
+| `PUT` | `/api/v1/admin/behaviour/personas` | Turn persona behaviours on or off |
+| `GET` | `/api/v1/admin/behaviour/events` | Recent simulated effects |
+| `DELETE` | `/api/v1/admin/behaviour/events` | Clear the event list |
+| `POST` | `/api/v1/admin/behaviour/reset-database` | Reset the database to the original seed data |

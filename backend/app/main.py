@@ -8,6 +8,7 @@ from app.api.v1.router import api_router
 from app.core.config import API_V1_PREFIX, APP_NAME, APP_VERSION, get_settings
 from app.core.errors import register_exception_handlers
 from app.core.logging import configure_logging
+from app.middleware.behaviour import BehaviourMiddleware
 from app.middleware.request_context import RequestContextMiddleware
 
 API_DESCRIPTION = """
@@ -24,6 +25,8 @@ application built for practising UI, API and database test automation.
 * All endpoints are versioned under `/api/v1`.
 * Every response carries an `X-Request-ID` header; send your own to correlate logs.
 * Every error uses the same body: `{"error": {"code", "message", "details", "request_id"}}`.
+* Responses affected by the Behaviour Controller (slow, unstable or broken mode, or a persona
+  behaviour) carry an `X-Simulated-Behaviour` header that says what was simulated.
 """
 
 OPENAPI_TAGS = [
@@ -63,6 +66,12 @@ OPENAPI_TAGS = [
         "name": "Admin: Settings",
         "description": "Feature flags and runtime configuration. Requires `settings:read`/`settings:write`.",
     },
+    {
+        "name": "Admin: Behaviour",
+        "description": "Behaviour Controller: profiles (normal, slow, unstable, broken, clean), latency, "
+        "failure injection, intentional defects, persona behaviours, simulation events and database "
+        "reset. Requires `settings:read` / `behaviour:control` (`database:reset` for the reset).",
+    },
 ]
 
 
@@ -93,6 +102,8 @@ def create_app() -> FastAPI:
             "tryItOutEnabled": True,
         },
     )
+    # Innermost of the three: simulated errors still get CORS and request-id headers.
+    app.add_middleware(BehaviourMiddleware)
     if settings.cors_origins:
         app.add_middleware(
             CORSMiddleware,
@@ -100,7 +111,7 @@ def create_app() -> FastAPI:
             allow_credentials=True,
             allow_methods=["*"],
             allow_headers=["*"],
-            expose_headers=["X-Request-ID", "X-Response-Time-ms"],
+            expose_headers=["X-Request-ID", "X-Response-Time-ms", "X-Simulated-Behaviour"],
         )
     # Added last so it is the outermost middleware and times the whole request.
     app.add_middleware(RequestContextMiddleware)

@@ -18,6 +18,7 @@ import { Select } from "@/components/ui/select";
 import { PageLoader } from "@/components/ui/spinner";
 import { ErrorState } from "@/components/ui/states";
 import { Textarea } from "@/components/ui/textarea";
+import { useUiDefect } from "@/hooks/useBehaviour";
 import { CART_KEY, useCart } from "@/hooks/useCart";
 import { formatMoney } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -69,6 +70,8 @@ export function CheckoutPage() {
   const navigate = useNavigate();
 
   const [idempotencyKey] = useState(newIdempotencyKey);
+  // ui_checkout_double_submit defect: the button stays enabled and every click gets a new key.
+  const doubleSubmit = useUiDefect("ui_checkout_double_submit");
   const [addressChoice, setAddressChoice] = useState<number | "new" | null>(null);
   const [newAddress, setNewAddress] = useState<AddressInput>(EMPTY_ADDRESS);
   const [saveAddress, setSaveAddress] = useState(true);
@@ -119,7 +122,7 @@ export function CheckoutPage() {
       }
       return orderApi.checkout(
         { shipping_address_id: shippingAddressId, shipping_address: shippingAddress, payment, notes: notes.trim() || null },
-        idempotencyKey,
+        doubleSubmit ? newIdempotencyKey() : idempotencyKey,
       );
     },
     onSuccess: (order) => {
@@ -455,7 +458,7 @@ export function CheckoutPage() {
               type="submit"
               size="lg"
               className="w-full"
-              disabled={placeOrder.isPending || !data.can_checkout}
+              disabled={(placeOrder.isPending && !doubleSubmit) || !data.can_checkout}
               data-testid="place-order"
             >
               {placeOrder.isPending ? "Placing order…" : `Place order · ${formatMoney(data.totals.grand_total)}`}

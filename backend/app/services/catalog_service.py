@@ -19,6 +19,7 @@ from app.schemas.catalog import (
     ProductSummary,
     StockStatus,
 )
+from app.services import behaviour_service
 from app.services.settings_service import get_setting
 
 
@@ -94,6 +95,7 @@ def product_query(
     featured: bool | None = None,
     include_inactive: bool = False,
     sort: ProductSort = ProductSort.FEATURED,
+    storefront: bool = False,
 ) -> Select:
     if min_price is not None and max_price is not None and min_price > max_price:
         raise AppError(
@@ -113,14 +115,11 @@ def product_query(
         stmt = stmt.where(Product.is_active.is_(True))
     if q:
         pattern = f"%{q.strip()}%"
-        stmt = stmt.where(
-            or_(
-                Product.name.ilike(pattern),
-                Product.brand.ilike(pattern),
-                Product.sku.ilike(pattern),
-                Product.description.ilike(pattern),
-            )
-        )
+        columns = (Product.name, Product.brand, Product.sku, Product.description)
+        if storefront and behaviour_service.defect_active("search_case_sensitive"):
+            stmt = stmt.where(or_(*(column.like(pattern) for column in columns)))
+        else:
+            stmt = stmt.where(or_(*(column.ilike(pattern) for column in columns)))
     if category:
         ids = _category_ids_with_children(db, category)
         stmt = stmt.where(
@@ -141,6 +140,12 @@ def product_query(
     if featured is not None:
         stmt = stmt.where(Product.is_featured.is_(featured))
 
+    if (
+        storefront
+        and sort in (ProductSort.PRICE_ASC, ProductSort.PRICE_DESC)
+        and behaviour_service.defect_active("price_sort_reversed")
+    ):
+        sort = ProductSort.PRICE_DESC if sort == ProductSort.PRICE_ASC else ProductSort.PRICE_ASC
     # Every ordering ends with Product.id so pagination is deterministic.
     order = {
         ProductSort.FEATURED: [Product.is_featured.desc(), Product.id.asc()],
@@ -159,7 +164,9 @@ def product_query(
 
 
 def list_products(db: Session, page: int, page_size: int, **filters: Any) -> dict[str, Any]:
-    result = paginate(db, product_query(db, **filters), page, page_size, scalars=False)
+    shift = -1 if page > 1 and behaviour_service.defect_active("pagination_overlap") else 0
+    stmt = product_query(db, storefront=True, **filters)
+    result = paginate(db, stmt, page, page_size, scalars=False, offset_shift=shift)
     result["items"] = [ProductSummary(**to_summary(p, avg, count)) for p, avg, count in result["items"]]
     return result
 

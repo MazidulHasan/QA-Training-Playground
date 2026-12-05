@@ -14,9 +14,12 @@ from sqlalchemy.orm import Session, selectinload
 from app.core.errors import AppError, ConflictError, NotFoundError
 from app.core.pricing import calculate_totals, money
 from app.models import Cart, CartItem, Product, User
-from app.models.enums import CartStatus
+from app.models.enums import CartStatus, Persona
 from app.schemas.order import CartItemAdd, CartLine, CartOut, CartProduct, Totals
+from app.services import behaviour_service
 from app.services.settings_service import get_setting
+
+DEFECT_TAX_RATE = Decimal("0.18")  # used only by the cart_tax_miscalculated training defect
 
 
 def get_active_cart(db: Session, user: User, *, create: bool = False, lock: bool = False) -> Cart | None:
@@ -78,7 +81,10 @@ def to_out(cart: Cart | None) -> CartOut:
                 issue=issue,
             )
         )
-    totals = calculate_totals(subtotal)
+    if lines and behaviour_service.defect_active("cart_tax_miscalculated"):
+        totals = calculate_totals(subtotal, tax_rate=DEFECT_TAX_RATE)
+    else:
+        totals = calculate_totals(subtotal)
     return CartOut(
         id=cart.id if cart else None,
         items=lines,
@@ -98,7 +104,7 @@ def _validate_quantity(db: Session, product: Product, quantity: int) -> None:
             details=[{"field": "quantity", "message": f"Maximum is {max_per_item}"}],
         )
     available = product.inventory.quantity_available if product.inventory else 0
-    if quantity > available:
+    if quantity > available and not behaviour_service.defect_active("cart_ignores_stock"):
         raise ConflictError(
             f"Only {available} unit(s) of '{product.name}' are in stock."
             if available
@@ -152,6 +158,8 @@ def _own_item(db: Session, user: User, item_id: int) -> CartItem:
 def update_item(db: Session, user: User, item_id: int, quantity: int) -> CartOut:
     item = _own_item(db, user, item_id)
     _validate_quantity(db, item.product, quantity)
+    if behaviour_service.persona_active(user, Persona.PROBLEM, "quantity_update_ignored"):
+        return view(db, user)  # answers 200 but nothing changed
     item.quantity = quantity
     db.commit()
     return view(db, user)
@@ -159,6 +167,7 @@ def update_item(db: Session, user: User, item_id: int, quantity: int) -> CartOut
 
 def remove_item(db: Session, user: User, item_id: int) -> CartOut:
     item = _own_item(db, user, item_id)
+    behaviour_service.persona_error(user, "cart_remove_fails")
     db.delete(item)
     db.commit()
     return view(db, user)
