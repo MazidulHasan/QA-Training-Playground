@@ -1,0 +1,485 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coupons &amp; Loyalty: User Guide · R1.1.0</title>
+<style>
+  :root {
+    --bg: #f7f8fa;
+    --surface: #ffffff;
+    --surface-2: #f1f3f7;
+    --text: #1c2230;
+    --muted: #5b6475;
+    --border: #e2e6ee;
+    --accent: #4f46e5;
+    --accent-soft: #eef0ff;
+    --accent-text: #3730a3;
+    --ok: #0f7b4f;
+    --ok-soft: #e6f6ef;
+    --warn: #9a5b00;
+    --warn-soft: #fff4e0;
+    --code-bg: #111827;
+    --code-text: #e5e7eb;
+    --shadow: 0 1px 2px rgba(16, 24, 40, .05), 0 4px 16px rgba(16, 24, 40, .06);
+    --radius: 12px;
+    --sidebar: 260px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0d1117;
+      --surface: #151b24;
+      --surface-2: #1b2330;
+      --text: #e6e9ef;
+      --muted: #9aa4b5;
+      --border: #2a3342;
+      --accent: #8b85ff;
+      --accent-soft: #23234a;
+      --accent-text: #c7c4ff;
+      --ok: #4ccf96;
+      --ok-soft: #10291f;
+      --warn: #f0b45a;
+      --warn-soft: #2d2210;
+      --code-bg: #0a0e14;
+      --code-text: #e5e7eb;
+      --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 4px 16px rgba(0, 0, 0, .25);
+    }
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 24px; }
+  body {
+    margin: 0;
+    font: 16px/1.65 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    color: var(--text);
+    background: var(--bg);
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  code, pre, kbd { font-family: ui-monospace, SFMono-Regular, "Cascadia Code", Consolas, Menlo, monospace; }
+  :not(pre) > code {
+    font-size: .88em;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    padding: .1em .4em;
+    border-radius: 6px;
+    overflow-wrap: anywhere;
+  }
+  kbd {
+    font-size: .85em;
+    border: 1px solid var(--border);
+    border-bottom-width: 2px;
+    border-radius: 5px;
+    padding: .05em .4em;
+    background: var(--surface);
+  }
+
+  /* ---------- Layout ---------- */
+  .layout { display: grid; grid-template-columns: var(--sidebar) minmax(0, 1fr); min-height: 100vh; }
+  nav.toc {
+    position: sticky; top: 0; align-self: start;
+    height: 100vh; overflow-y: auto;
+    padding: 28px 18px 28px 24px;
+    border-right: 1px solid var(--border);
+    background: var(--surface);
+  }
+  .brand { display: flex; align-items: center; gap: 10px; margin-bottom: 22px; }
+  .brand-mark {
+    width: 34px; height: 34px; border-radius: 9px; flex: none;
+    display: grid; place-items: center;
+    background: linear-gradient(135deg, #6366f1, #06b6d4);
+    color: #fff; font-weight: 800; font-size: 15px; letter-spacing: -.5px;
+  }
+  .brand-name { font-weight: 700; font-size: 14px; line-height: 1.25; }
+  .brand-name span { display: block; font-weight: 500; color: var(--muted); font-size: 12px; }
+  nav.toc ol { list-style: none; margin: 0; padding: 0; counter-reset: toc; }
+  nav.toc li { counter-increment: toc; }
+  nav.toc a {
+    display: flex; gap: 10px; align-items: baseline;
+    padding: 6px 10px; border-radius: 8px;
+    color: var(--muted); font-size: 14px;
+  }
+  nav.toc a::before {
+    content: counter(toc, decimal-leading-zero);
+    font: 600 11px ui-monospace, Consolas, monospace; color: var(--muted); opacity: .7;
+  }
+  nav.toc a:hover { background: var(--surface-2); color: var(--text); text-decoration: none; }
+  nav.toc a.active { background: var(--accent-soft); color: var(--accent-text); font-weight: 600; }
+  nav.toc a.active::before { color: var(--accent-text); opacity: 1; }
+
+  main { padding: 0 48px 80px; max-width: 1020px; width: 100%; }
+
+  /* ---------- Hero ---------- */
+  .hero {
+    margin: 32px 0 8px;
+    padding: 44px 44px 40px;
+    border-radius: 20px;
+    color: #fff;
+    background:
+      radial-gradient(1200px 300px at 0% 0%, rgba(255,255,255,.18), transparent 60%),
+      linear-gradient(135deg, #4338ca 0%, #6366f1 45%, #0891b2 100%);
+    box-shadow: var(--shadow);
+  }
+  .hero .eyebrow { text-transform: uppercase; letter-spacing: .12em; font-size: 12px; font-weight: 700; opacity: .85; }
+  .hero h1 { margin: 8px 0 12px; font-size: 38px; line-height: 1.15; letter-spacing: -.02em; }
+  .hero p { margin: 0; max-width: 680px; font-size: 17px; opacity: .95; }
+  .hero-cta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+  .hero-cta a {
+    padding: 9px 16px; border-radius: 10px; font-weight: 600; font-size: 14px;
+    background: rgba(255,255,255,.16); color: #fff; border: 1px solid rgba(255,255,255,.3);
+  }
+  .hero-cta a.primary { background: #fff; color: #3730a3; border-color: #fff; }
+  .hero-cta a:hover { text-decoration: none; filter: brightness(1.05); }
+
+  /* ---------- Sections ---------- */
+  section { padding-top: 40px; }
+  h2 {
+    font-size: 26px; letter-spacing: -.01em; margin: 0 0 6px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  h2 .num {
+    font: 700 13px ui-monospace, Consolas, monospace;
+    color: var(--accent-text); background: var(--accent-soft);
+    padding: 3px 8px; border-radius: 7px;
+  }
+  .lead { color: var(--muted); margin: 0 0 20px; font-size: 16.5px; }
+  h3 { font-size: 18px; margin: 28px 0 10px; }
+  p { margin: 0 0 14px; }
+
+  .card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); box-shadow: var(--shadow);
+    padding: 22px 24px;
+  }
+  .grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+  .feature { padding: 18px 18px 16px; }
+  .feature .icon {
+    width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center;
+    background: var(--accent-soft); color: var(--accent-text); margin-bottom: 10px;
+  }
+  .feature .icon svg { width: 20px; height: 20px; }
+  .feature h4 { margin: 0 0 4px; font-size: 15.5px; }
+  .feature p { margin: 0; color: var(--muted); font-size: 14.5px; line-height: 1.55; }
+
+  /* ---------- Steps ---------- */
+  .steps { list-style: none; margin: 0; padding: 0; counter-reset: step; }
+  .steps > li {
+    counter-increment: step; position: relative;
+    padding: 0 0 22px 52px;
+  }
+  .steps > li::before {
+    content: counter(step);
+    position: absolute; left: 0; top: -2px;
+    width: 32px; height: 32px; border-radius: 50%;
+    display: grid; place-items: center;
+    background: var(--accent); color: #fff; font-weight: 700; font-size: 14px;
+  }
+  .steps > li:not(:last-child)::after {
+    content: ""; position: absolute; left: 15px; top: 34px; bottom: 4px;
+    width: 2px; background: var(--border);
+  }
+  .steps > li > strong:first-child { display: block; margin-bottom: 4px; font-size: 16px; }
+  .steps p { color: var(--muted); }
+
+  /* ---------- Tables ---------- */
+  .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow); margin: 0 0 18px; }
+  table { border-collapse: collapse; width: 100%; font-size: 14.5px; }
+  th, td { text-align: left; padding: 11px 16px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { background: var(--surface-2); font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 700; }
+  tr:last-child td { border-bottom: 0; }
+  td code { white-space: nowrap; }
+
+  /* ---------- Code ---------- */
+  .code {
+    position: relative; margin: 0 0 18px;
+    background: var(--code-bg); border-radius: var(--radius);
+    border: 1px solid rgba(255,255,255,.06);
+    box-shadow: var(--shadow);
+  }
+  .code .label {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 8px 14px; font-size: 12px; color: #9aa4b5;
+    border-bottom: 1px solid rgba(255,255,255,.07);
+  }
+  .code pre { margin: 0; padding: 14px 16px; overflow-x: auto; color: var(--code-text); font-size: 13.5px; line-height: 1.6; }
+  .code .c { color: #7d8799; }
+  .copy {
+    font: 600 12px system-ui, sans-serif; cursor: pointer;
+    color: #c9d1d9; background: rgba(255,255,255,.08);
+    border: 1px solid rgba(255,255,255,.12); border-radius: 6px; padding: 3px 9px;
+  }
+  .copy:hover { background: rgba(255,255,255,.16); }
+  .copy.done { color: #4ccf96; border-color: rgba(76,207,150,.5); }
+
+  /* ---------- OS tabs ---------- */
+  .tabs { margin: 0 0 18px; }
+  .tab-buttons { display: flex; gap: 6px; margin-bottom: -1px; }
+  .tab-buttons button {
+    font: 600 13px system-ui, sans-serif; cursor: pointer;
+    padding: 8px 14px; border-radius: 9px 9px 0 0;
+    border: 1px solid var(--border); border-bottom: 0;
+    background: var(--surface-2); color: var(--muted);
+  }
+  .tab-buttons button[aria-selected="true"] { background: var(--code-bg); color: #fff; border-color: var(--code-bg); }
+  .tabs .code { border-top-left-radius: 0; }
+  .tabs [role="tabpanel"][hidden] { display: none; }
+
+  /* ---------- Callouts ---------- */
+  .callout {
+    display: flex; gap: 12px; padding: 14px 16px; border-radius: var(--radius);
+    margin: 0 0 18px; font-size: 15px; border: 1px solid;
+  }
+  .callout svg { flex: none; width: 20px; height: 20px; margin-top: 2px; }
+  .callout p:last-child { margin: 0; }
+  .callout.tip { background: var(--ok-soft); border-color: color-mix(in srgb, var(--ok) 30%, transparent); }
+  .callout.tip svg { color: var(--ok); }
+  .callout.warn { background: var(--warn-soft); border-color: color-mix(in srgb, var(--warn) 30%, transparent); }
+  .callout.warn svg { color: var(--warn); }
+  .callout.info { background: var(--accent-soft); border-color: color-mix(in srgb, var(--accent) 30%, transparent); }
+  .callout.info svg { color: var(--accent); }
+
+  .badge {
+    display: inline-block; font-size: 11.5px; font-weight: 700; letter-spacing: .02em;
+    padding: 2px 8px; border-radius: 999px; background: var(--surface-2); color: var(--muted);
+    border: 1px solid var(--border); white-space: nowrap;
+  }
+  .badge.ok { background: var(--ok-soft); color: var(--ok); border-color: transparent; }
+  .badge.warn { background: var(--warn-soft); color: var(--warn); border-color: transparent; }
+  .badge.accent { background: var(--accent-soft); color: var(--accent-text); border-color: transparent; }
+
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .profile-card h4 { margin: 0 0 4px; display: flex; gap: 8px; align-items: center; }
+  .profile-card p { margin: 0; color: var(--muted); font-size: 14.5px; }
+
+  footer { margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--border); color: var(--muted); font-size: 14px; }
+
+  .menu-toggle { display: none; }
+
+  @media (max-width: 900px) {
+    .layout { grid-template-columns: minmax(0, 1fr); }
+    nav.toc {
+      position: fixed; inset: 0 auto 0 0; width: 280px; z-index: 20;
+      transform: translateX(-100%); transition: transform .2s ease;
+      box-shadow: var(--shadow);
+    }
+    body.menu-open nav.toc { transform: none; }
+    .menu-toggle {
+      display: inline-flex; position: fixed; right: 16px; bottom: 16px; z-index: 30;
+      padding: 10px 16px; border-radius: 999px; border: 0; cursor: pointer;
+      background: var(--accent); color: #fff; font-weight: 700; box-shadow: var(--shadow);
+    }
+    main { padding: 0 18px 80px; }
+    .hero { padding: 30px 24px; }
+    .hero h1 { font-size: 30px; }
+    .two-col { grid-template-columns: 1fr; }
+  }
+
+  @media print {
+    nav.toc, .menu-toggle, .copy, .tab-buttons { display: none !important; }
+    .layout { display: block; }
+    main { padding: 0; max-width: none; }
+    .tabs [role="tabpanel"][hidden] { display: block; }
+    .hero { color: #000; background: none; border: 1px solid #ccc; }
+    .hero-cta { display: none; }
+    section { break-inside: avoid-page; }
+  }
+
+  .hero.promo { background: radial-gradient(1200px 300px at 0% 0%, rgba(255,255,255,.18), transparent 60%), linear-gradient(135deg, #1d4ed8 0%, #2563eb 45%, #16a34a 100%); }
+  .hero.wish  { background: radial-gradient(1200px 300px at 0% 0%, rgba(255,255,255,.18), transparent 60%), linear-gradient(135deg, #be123c 0%, #e11d48 40%, #2563eb 100%); }
+  .hero .meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+  .hero .meta span { font-size: 12.5px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.28); }
+  .preview-note { display: flex; gap: 12px; align-items: flex-start; margin: 18px 0 0; padding: 14px 16px; border-radius: var(--radius);
+    background: #fff4e6; border: 1px solid #fdba74; color: #7c2d12; font-size: 15px; }
+  .preview-note b.tag { flex: none; background: #f97316; color: #fff; font-size: 11.5px; letter-spacing: .04em; padding: 3px 8px; border-radius: 6px; margin-top: 2px; }
+  @media (prefers-color-scheme: dark) { .preview-note { background: #2b1a0c; border-color: #9a4a12; color: #fed7aa; } }
+
+  figure.shot { margin: 8px 0 18px; }
+  figure.shot a.frame { display: block; border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); background: var(--surface); }
+  figure.shot a.frame:hover { border-color: #f97316; }
+  figure.shot img { display: block; width: 100%; height: auto; }
+  figure.shot.narrow { max-width: 520px; }
+  figure.shot.narrow.small { max-width: 300px; }
+  figure.shot figcaption { margin-top: 8px; color: var(--muted); font-size: 13.5px; }
+  figure.shot figcaption b { color: var(--text); }
+
+  ol.legend { list-style: none; margin: 0 0 22px; padding: 0; display: grid; gap: 10px; }
+  ol.legend > li { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 12px; padding: 12px 14px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); }
+  ol.legend .n { width: 26px; height: 26px; border-radius: 50%; background: #f97316; color: #fff; font: 700 13px system-ui, sans-serif;
+    display: grid; place-items: center; box-shadow: 0 0 0 3px #fed7aa; }
+  ol.legend strong { display: block; margin-bottom: 2px; }
+  ol.legend p { margin: 0; color: var(--muted); font-size: 15px; }
+  ol.legend p + p { margin-top: 6px; }
+  ol.legend .rule { display: inline-block; margin-top: 6px; font-size: 12.5px; color: var(--accent-text); background: var(--accent-soft); padding: 1px 8px; border-radius: 6px; }
+
+  .kv { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin: 0 0 18px; }
+  .kv div { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 14px; }
+  .kv b { display: block; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  .kv span { font-weight: 600; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  tr.total td { font-weight: 700; }
+  .pill-err { font: 600 12.5px ui-monospace, Consolas, monospace; color: #b91c1c; background: #fef2f2; padding: 1px 6px; border-radius: 6px; white-space: nowrap; }
+  @media (prefers-color-scheme: dark) { .pill-err { color: #fca5a5; background: #3a1515; } }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-tip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></symbol>
+  <symbol id="i-warn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></symbol>
+</svg>
+
+<div class="layout">
+  <nav class="toc" aria-label="Contents">
+    <div class="brand">
+      <div class="brand-mark">QA</div>
+      <div class="brand-name">QA Training Playground <span>R1.1.0 · Coupons &amp; Loyalty</span></div>
+    </div>
+    <ol><li><a href="#overview">What is new</a></li><li><a href="#setup">Run this branch</a></li><li><a href="#cart">Apply a coupon in the cart</a></li><li><a href="#checkout">Checkout: coupon and points together</a></li><li><a href="#order">Order detail</a></li><li><a href="#rewards">Rewards page</a></li><li><a href="#admin-coupons">Back office: manage coupons</a></li><li><a href="#admin-points">Back office: adjust a customer's points</a></li><li><a href="#flags">Feature flags</a></li><li><a href="#rules">Rules and messages</a></li><li><a href="#training">Practice bugs for trainees</a></li><li><a href="#faq">Questions</a></li><li><a href="#related">Related documents</a></li></ol>
+  </nav>
+
+  <main>
+    <header class="hero promo">
+      <div class="eyebrow">Release 1.1.0 · feature/R1.1-promotions</div>
+      <h1>Coupon codes and loyalty rewards</h1>
+      <p>How customers apply promo codes and spend points, and how staff create coupons and adjust balances. Every new part of the screen is pictured and explained.</p>
+      <div class="meta"><span>Epic MJ-62</span><span>Stories MJ-64 to MJ-69</span><span>Runs on localhost:8081</span><span>Flags off by default</span></div>
+    </header>
+    <div class="preview-note"><b class="tag">DESIGN PREVIEW</b><div>
+      This guide describes features that are <strong>planned and not built yet</strong>. The pictures are real
+      screens of the running app with the new parts drawn in and outlined in <strong style="color:#ea580c">orange</strong>.
+      Each orange number in a picture is explained in the numbered list under it. Final wording and layout may change
+      during development; the rules in this guide come from the approved FRS.</div></div>
+    <section id="overview"><h2><span class="num">01</span>What is new</h2><p class="lead">Release 1.1.0 adds two ways to pay less: a promo code, and loyalty points earned on earlier orders. Both are on the <code>feature/R1.1-promotions</code> branch because they share the checkout discount.</p>
+<div class="grid">
+  <div class="card feature"><h3>Coupon codes</h3><p>An admin creates a code (for example <code>WELCOME10</code> for 10% off). A customer types it in the cart or at checkout and the discount is shown straight away. One code per order.</p></div>
+  <div class="card feature"><h3>Loyalty rewards</h3><p>Customers earn <strong>1 point per $1</strong> of goods when an order is delivered. <strong>100 points = $1</strong>, spent at checkout in steps of 100, from 500 points, up to half the order.</p></div>
+</div>
+<h3>Where the changes appear</h3>
+<div class="table-wrap"><table><thead><tr><th>Screen</th><th>Change</th><th>Section</th></tr></thead><tbody><tr><td>Cart</td><td>Promo code field, discount line, points balance chip</td><td><a href="#cart">Apply a coupon in the cart</a></td></tr><tr><td>Checkout</td><td>Promo code and <em>Redeem points</em> box; both discounts in the summary</td><td><a href="#checkout">Checkout</a></td></tr><tr><td>Order detail</td><td>Coupon and points lines; points earned</td><td><a href="#order">Order detail</a></td></tr><tr><td>Account → Rewards (new)</td><td>Balance, its $ value and full points history</td><td><a href="#rewards">Rewards page</a></td></tr><tr><td>Back office → Coupons (new)</td><td>List, create, edit, deactivate coupons</td><td><a href="#admin-coupons">Manage coupons</a></td></tr><tr><td>Back office → Users</td><td>Adjust a customer's points with a reason</td><td><a href="#admin-points">Adjust points</a></td></tr><tr><td>Back office → Settings</td><td>Two new feature flags</td><td><a href="#flags">Feature flags</a></td></tr></tbody></table></div>
+</section><section id="setup"><h2><span class="num">02</span>Run this branch</h2><p class="lead">This branch runs next to <code>main</code> on its own ports and its own database, so you can compare them in two browser tabs.</p>
+<div class="kv">
+  <div><b>Storefront</b><span><a href="http://localhost:8081">http://localhost:8081</a></span></div>
+  <div><b>Swagger UI</b><span><a href="http://localhost:8001/docs">http://localhost:8001/docs</a></span></div>
+  <div><b>MCP server</b><span>http://localhost:8766/mcp</span></div>
+  <div><b>Folder</b><span><code>../QA-Training-Playground-promotions</code></span></div>
+</div>
+<ol class="steps">
+  <li><strong>Start the environment</strong><p>Open Git Bash in the branch folder. The first start builds the images and takes a few minutes.</p>
+  <div class="code"><div class="label"><span>Git Bash</span><button class="copy">Copy</button></div><pre>cd ../QA-Training-Playground-promotions
+./scripts/start.sh</pre></div></li>
+  <li><strong>Switch the two flags on</strong><p>New features ship <strong>off</strong>. This changes only this environment's database; main and the other branch are not affected. You can also use <b>Back office → Settings</b> (see the feature-flag section).</p>
+  <div class="code"><div class="label"><span>Git Bash</span><button class="copy">Copy</button></div><pre>docker compose exec -T backend python -m app.cli feature coupons on
+docker compose exec -T backend python -m app.cli feature loyalty on</pre></div></li>
+  <li><strong>Log in</strong><p>Customer: <code>standard_user</code> / <code>Playground@123</code>. Back office: <code>admin_user</code> / <code>Admin@123</code> (open <code>/admin</code>).</p></li>
+  <li><strong>Stop or reset when you are done</strong><p><code>docker compose down</code> stops and keeps the data. <code>./scripts/reset-db.sh</code> puts this environment back to seed data.</p></li>
+</ol>
+<div class="callout info"><svg><use href="#i-info"/></svg><div><p>Until the feature is built these commands start the branch as it is today: you will see the normal store, and the flag command will report an unknown feature. The pictures below show what you will see once it is built.</p></div></div>
+</section><section id="cart"><h2><span class="num">03</span>Apply a coupon in the cart</h2><p class="lead">Customers can try a code before they start checkout. The server checks the code and recalculates the totals.</p>
+<figure class="shot"><a class="frame" href="img/01-cart-coupon-applied.png" target="_blank" rel="noopener" title="Open full size"><img src="img/01-cart-coupon-applied.png" alt="Cart with WELCOME10 applied" loading="lazy"></a><figcaption><b>Figure:</b> Cart for <code>standard_user</code> with one SoundPro X1 ($89.99) and <code>WELCOME10</code> applied. Click the picture to open it full size.</figcaption></figure>
+<ol class="legend"><li><span class="n">1</span><div><strong>Promo code field (new)</strong><p>Type a code and press <b>Apply</b>. Spaces around the code and letter case are ignored, so <code>welcome10</code> works. Once applied, the field shows the code with a <b>Remove</b> button. Applying a second code replaces the first.</p><span class="rule">FR-C-05, FR-C-06</span></div></li><li><span class="n">2</span><div><strong>Discount line</strong><p>Shows the code and the amount taken off: 10% of $89.99 = <b>−$9.00</b> (rounded half up). A fixed coupon such as <code>SAVE5</code> takes off $5, but never more than the subtotal.</p><span class="rule">FR-C-07</span></div></li><li><span class="n">3</span><div><strong>Tax and total recalculated by the server</strong><p>Tax (8%) and free shipping (from $50) are worked out on the price <em>after</em> the discount: $80.99 + $6.48 tax = <b>$87.47</b>. The browser never calculates the total itself.</p><span class="rule">BR-S-03</span></div></li><li><span class="n">4</span><div><strong>Points balance</strong><p>Signed-in customers see their balance in the header (<b>★ 1,250 pts</b>) when loyalty is on. Points are spent at checkout, not in the cart.</p><span class="rule">FR-L-13</span></div></li></ol>
+<h3>When a code is refused</h3>
+<figure class="shot narrow"><a class="frame" href="img/02-cart-coupon-error.png" target="_blank" rel="noopener" title="Open full size"><img src="img/02-cart-coupon-error.png" alt="Cart with a refused code" loading="lazy"></a><figcaption><b>Figure:</b> The code <code>SUMMER50</code> does not exist. Click the picture to open it full size.</figcaption></figure>
+<ol class="legend"><li><span class="n">1</span><div><strong>Inline error, cart unchanged</strong><p>The message appears under the field and nothing in the cart changes. The server checks the rules in a fixed order and reports the <strong>first</strong> one that fails; the full list is in <a href="#rules">Rules and messages</a>.</p><span class="rule">FR-C-08</span></div></li></ol>
+</section><section id="checkout"><h2><span class="num">04</span>Checkout: coupon and points together</h2><p class="lead">At checkout a customer can use one coupon and some points on the same order. The coupon always comes first.</p>
+<figure class="shot"><a class="frame" href="img/03-checkout-coupon-and-points.png" target="_blank" rel="noopener" title="Open full size"><img src="img/03-checkout-coupon-and-points.png" alt="Checkout with coupon and points" loading="lazy"></a><figcaption><b>Figure:</b> Checkout with <code>WELCOME10</code> and 1,000 points on a $89.99 order. Click the picture to open it full size.</figcaption></figure>
+<ol class="legend"><li><span class="n">1</span><div><strong>Coupon carried over from the cart</strong><p>A code applied in the cart is already filled in. It is checked again when the order is placed; if it expired in the meantime, the order is not created and the error is shown.</p><span class="rule">FR-C-09</span></div></li><li><span class="n">2</span><div><strong>Redeem points (new)</strong><p>Shown when loyalty is on and the balance is at least 500. Enter points in steps of 100, or press <b>Use max</b> to fill in the largest allowed amount: the lower of your balance and the 50% cap, in whole hundreds (here 1,200 of the 1,250 points).</p><span class="rule">FR-L-06, FR-L-07</span></div></li><li><span class="n">3</span><div><strong>Coupon first, then points</strong><p>The coupon is taken off the subtotal first (−$9.00). Points are then applied to what is left (−$10.00 for 1,000 points), capped at 50% of that remainder. Tax is charged on $70.99: $5.68.</p><span class="rule">BR-S-01, BR-S-02</span></div></li><li><span class="n">4</span><div><strong>Grand total charged</strong><p>The button shows exactly what the card is charged: <b>$76.67</b>. The points are taken from the balance in the same database transaction as the order; a failed payment undoes both.</p><span class="rule">FR-L-10</span></div></li></ol>
+<h3>When the points amount is not allowed</h3>
+<figure class="shot narrow"><a class="frame" href="img/04-checkout-points-error.png" target="_blank" rel="noopener" title="Open full size"><img src="img/04-checkout-points-error.png" alt="Checkout with invalid points amount" loading="lazy"></a><figcaption><b>Figure:</b> 550 points were entered. Click the picture to open it full size.</figcaption></figure>
+<ol class="legend"><li><span class="n">1</span><div><strong>Validation message</strong><p>550 is not a multiple of 100, so the order cannot be placed. Other messages cover a balance that is too low and the 50% cap; the cap message tells the customer the most points they can use.</p><span class="rule">FR-L-07, FR-L-08, FR-L-09</span></div></li></ol>
+</section><section id="order"><h2><span class="num">05</span>Order detail</h2><p class="lead">After the order is placed, the order page shows each discount separately and, once delivered, the points earned.</p>
+<figure class="shot"><a class="frame" href="img/05-order-detail-discounts-and-points.png" target="_blank" rel="noopener" title="Open full size"><img src="img/05-order-detail-discounts-and-points.png" alt="Order detail with discounts" loading="lazy"></a><figcaption><b>Figure:</b> Order <code>ORD-100008</code>, paid with <code>SAVE5</code> and 500 points. Click the picture to open it full size.</figcaption></figure>
+<ol class="legend"><li><span class="n">1</span><div><strong>Separate coupon and points lines</strong><p><b>Coupon SAVE5 −$5.00</b> and <b>500 points −$5.00</b> are listed on their own lines, so the customer can see where every dollar went. The same lines appear on the confirmation and in the back office order view.</p><span class="rule">FR-C-10</span></div></li><li><span class="n">2</span><div><strong>Points earned on delivery</strong><p>Points are credited only when the order is <b>delivered</b>: one point per whole dollar paid for goods after discounts, without shipping and tax. Here $77.45 − $10.00 = $67.45, so <b>+67 points</b>. A cancelled order earns nothing.</p><span class="rule">FR-L-01, FR-L-02</span></div></li></ol>
+</section><section id="rewards"><h2><span class="num">06</span>Rewards page</h2><p class="lead">A new page under the account menu shows the balance and every movement of points.</p>
+<figure class="shot"><a class="frame" href="img/06-rewards-page.png" target="_blank" rel="noopener" title="Open full size"><img src="img/06-rewards-page.png" alt="Rewards page" loading="lazy"></a><figcaption><b>Figure:</b> <b>Account → Rewards</b> for <code>standard_user</code>. Click the picture to open it full size.</figcaption></figure>
+<ol class="legend"><li><span class="n">1</span><div><strong>Header chip</strong><p>The same <b>★ N pts</b> chip as in the cart, visible on every page while loyalty is on.</p><span class="rule">FR-L-13</span></div></li><li><span class="n">2</span><div><strong>Balance and its $ value</strong><p>The current balance and what it is worth: 900 points = $9.00 (balance ÷ 100). The balance can never go below 0.</p><span class="rule">FR-L-03, FR-L-12</span></div></li><li><span class="n">3</span><div><strong>Every kind of points movement</strong><p>History is newest first, 20 per page. Each row has a type: <b>Earn</b> (order delivered), <b>Redeem</b> (used at checkout), <b>Refund</b> (order cancelled, points returned), <b>Reverse</b> (a refunded return takes earned points back) and <b>Adjust</b> (changed by an admin, with the reason). The <b>Balance</b> column shows the balance after each row.</p><span class="rule">FR-L-03, FR-L-04, FR-L-11</span></div></li></ol>
+</section><section id="admin-coupons"><h2><span class="num">07</span>Back office: manage coupons</h2><p class="lead">Admins with the <code>coupons:manage</code> permission create and run coupons. Support agents see the list read-only.</p>
+<figure class="shot"><a class="frame" href="img/07-admin-coupons-list.png" target="_blank" rel="noopener" title="Open full size"><img src="img/07-admin-coupons-list.png" alt="Admin coupons list" loading="lazy"></a><figcaption><b>Figure:</b> <b>Back office → Coupons</b> with the seed coupons and one created by an admin. Click the picture to open it full size.</figcaption></figure>
+<ol class="legend"><li><span class="n">1</span><div><strong>New menu item</strong><p><b>Coupons</b> appears in the back office menu for staff with <code>coupons:read</code> or <code>coupons:manage</code>. Customers get 403 from the coupon admin API.</p><span class="rule">FR-C-04</span></div></li><li><span class="n">2</span><div><strong>Create a coupon</strong><p>Opens the dialog below.</p><span class="rule">FR-C-01</span></div></li><li><span class="n">3</span><div><strong>Uses / limit (live)</strong><p>How many times the code has been used against its total limit. Uses on cancelled orders are given back; uses on refunded returns are not. When several customers race for the last use, exactly one wins.</p><span class="rule">FR-C-11 to FR-C-13</span></div></li><li><span class="n">4</span><div><strong>Status</strong><p><b>Active</b>, <b>Scheduled</b> (start date in the future), <b>Expired</b>, <b>Used up</b> or <b>Inactive</b> (switched off by an admin). A coupon can be deleted only while it has 0 uses; after that, deactivate it.</p><span class="rule">FR-C-04</span></div></li></ol>
+<figure class="shot"><a class="frame" href="img/08-admin-new-coupon-dialog.png" target="_blank" rel="noopener" title="Open full size"><img src="img/08-admin-new-coupon-dialog.png" alt="New coupon dialog" loading="lazy"></a><figcaption><b>Figure:</b> Creating a coupon whose code already exists. Click the picture to open it full size.</figcaption></figure>
+<ol class="legend"><li><span class="n">1</span><div><strong>Unique code, any letter case</strong><p>4–20 characters: letters, digits and <code>-</code>. It is saved in capitals. <code>welcome10</code> counts as the same code as <code>WELCOME10</code>, so it is refused with <span class="pill-err">COUPON_CODE_EXISTS</span>.</p><span class="rule">FR-C-02</span></div></li><li><span class="n">2</span><div><strong>Percent or fixed amount</strong><p><b>Percent</b>: a whole number from 1 to 90. <b>Fixed</b>: $0.01 to $500.00. An optional minimum spend can be set too.</p><span class="rule">FR-C-03</span></div></li><li><span class="n">3</span><div><strong>Optional date window</strong><p><b>Valid from</b> and <b>Valid to</b>. Before the start the code is refused as not started yet; after the end, as expired. The end must be after the start.</p><span class="rule">FR-C-03, FR-C-08</span></div></li><li><span class="n">4</span><div><strong>Optional usage limits</strong><p>A total limit (for example 100 uses) and a limit per customer (for example once each). Every create, edit, deactivate or delete is written to the audit log.</p><span class="rule">FR-C-01, FR-C-04</span></div></li></ol>
+</section><section id="admin-points"><h2><span class="num">08</span>Back office: adjust a customer's points</h2><p class="lead">For goodwill gestures and corrections. Needs the <code>loyalty:adjust</code> permission.</p>
+<figure class="shot"><a class="frame" href="img/09-admin-adjust-points.png" target="_blank" rel="noopener" title="Open full size"><img src="img/09-admin-adjust-points.png" alt="Adjust points dialog" loading="lazy"></a><figcaption><b>Figure:</b> <b>Back office → Users</b>, adjusting <code>standard_user</code>. Click the picture to open it full size.</figcaption></figure>
+<ol class="legend"><li><span class="n">1</span><div><strong>Adjust points (new action)</strong><p>A star button on each customer row opens the dialog.</p><span class="rule">FR-L-14</span></div></li><li><span class="n">2</span><div><strong>Amount and mandatory reason</strong><p>Add or remove between 1 and 10,000 points (not 0). The reason (5–200 characters) is required and is shown to the customer in their history.</p><span class="rule">FR-L-14</span></div></li><li><span class="n">3</span><div><strong>Preview and audit trail</strong><p>Shows the balance after the change (1,250 + 200 = 1,450). A change that would make the balance negative is refused with <span class="pill-err">LOYALTY_NEGATIVE_BALANCE</span>. Each adjustment is written to the audit log with the admin's name.</p><span class="rule">FR-L-14</span></div></li></ol>
+</section><section id="flags"><h2><span class="num">09</span>Feature flags</h2><p class="lead">Each feature has its own switch, so one can go live without the other.</p>
+<figure class="shot"><a class="frame" href="img/10-admin-feature-flags.png" target="_blank" rel="noopener" title="Open full size"><img src="img/10-admin-feature-flags.png" alt="Feature flags in settings" loading="lazy"></a><figcaption><b>Figure:</b> <b>Back office → Settings → Feature flags</b>. Click the picture to open it full size.</figcaption></figure>
+<ol class="legend"><li><span class="n">1</span><div><strong>New flags: off until go-live</strong><p><b>Coupon codes</b> (<code>features.coupons_enabled</code>) and <b>Loyalty rewards</b> (<code>features.loyalty_enabled</code>) both default to <b>off</b>. While a flag is off, its screens and API endpoints are hidden, and checkout works exactly as it does today. Switch them on here or with the command in <a href="#setup">Run this branch</a>.</p><span class="rule">NFR, MJ-70</span></div></li></ol>
+<div class="callout warn"><svg><use href="#i-warn"/></svg><div><p>Switching a flag off does not delete anything: existing coupons, redemptions and points are kept and come back when the flag is switched on again.</p></div></div>
+</section><section id="rules"><h2><span class="num">10</span>Rules and messages</h2><p class="lead">The exact rules, so you know what to expect from every combination.</p>
+<h3>How coupon and points combine</h3>
+<p>The coupon is taken off first. Points are taken off what is left, up to half of it. Free shipping (from $50) and 8% tax are then worked out on the discounted amount.</p>
+<div class="table-wrap"><table><thead><tr><th>Example</th><th class="num">Subtotal</th><th>Coupon</th><th>Points</th><th class="num">After discounts</th><th class="num">Shipping</th><th class="num">Tax</th><th class="num">Total</th></tr></thead><tbody><tr><td>10% coupon and 1,000 points</td><td class="num">$120.00</td><td>WELCOME10 −$12.00</td><td>1,000 −$10.00</td><td class="num">$98.00</td><td class="num">$0.00</td><td class="num">$7.84</td><td class="num"><b>$105.84</b></td></tr><tr><td>$5 coupon</td><td class="num">$45.00</td><td>SAVE5 −$5.00</td><td>—</td><td class="num">$40.00</td><td class="num">$5.99</td><td class="num">$3.20</td><td class="num"><b>$49.19</b></td></tr><tr><td>500 points only</td><td class="num">$60.00</td><td>—</td><td>500 −$5.00</td><td class="num">$55.00</td><td class="num">$0.00</td><td class="num">$4.40</td><td class="num"><b>$59.40</b></td></tr><tr><td>Coupon drops the order below free shipping</td><td class="num">$52.00</td><td>SAVE5 −$5.00</td><td>—</td><td class="num">$47.00</td><td class="num">$5.99</td><td class="num">$3.76</td><td class="num"><b>$56.75</b></td></tr><tr><td>Too many points</td><td class="num">$20.00</td><td>—</td><td>1,100</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">Refused: at most 1,000</td></tr></tbody></table></div>
+<h3>Why a coupon can be refused</h3>
+<p>The checks run in this order and the first one that fails is reported. The cart is never changed by a refused code.</p>
+<div class="table-wrap"><table><thead><tr><th>#</th><th>Code</th><th>When</th><th>HTTP</th></tr></thead><tbody><tr><td>1</td><td><span class="pill-err">COUPON_NOT_FOUND</span></td><td>No coupon has this code.</td><td>404</td></tr><tr><td>2</td><td><span class="pill-err">COUPON_INACTIVE</span></td><td>An admin switched the coupon off.</td><td>409</td></tr><tr><td>3</td><td><span class="pill-err">COUPON_NOT_STARTED</span></td><td>Today is before <b>Valid from</b>.</td><td>409</td></tr><tr><td>4</td><td><span class="pill-err">COUPON_EXPIRED</span></td><td>Today is after <b>Valid to</b>.</td><td>409</td></tr><tr><td>5</td><td><span class="pill-err">COUPON_USAGE_LIMIT</span></td><td>The total limit or this customer's limit is used up.</td><td>409</td></tr><tr><td>6</td><td><span class="pill-err">COUPON_MIN_SUBTOTAL</span></td><td>The subtotal is below the minimum spend. The message names the minimum.</td><td>409</td></tr></tbody></table></div>
+<h3>Why points can be refused</h3>
+<div class="table-wrap"><table><thead><tr><th>Code</th><th>When</th><th>HTTP</th></tr></thead><tbody><tr><td><span class="pill-err">LOYALTY_INVALID_AMOUNT</span></td><td>Not a multiple of 100, or less than 500.</td><td>422</td></tr><tr><td><span class="pill-err">LOYALTY_INSUFFICIENT_POINTS</span></td><td>More points than the balance.</td><td>422</td></tr><tr><td><span class="pill-err">LOYALTY_CAP_EXCEEDED</span></td><td>Worth more than half the order after the coupon. The response gives the allowed maximum.</td><td>422</td></tr><tr><td><span class="pill-err">LOYALTY_NEGATIVE_BALANCE</span></td><td>An admin adjustment would take the balance below 0.</td><td>409</td></tr></tbody></table></div>
+</section><section id="training"><h2><span class="num">11</span>Practice bugs for trainees</h2><p class="lead">Like the rest of the Playground, these features come with switchable bugs in the Behaviour Controller, off by default.</p>
+<div class="table-wrap"><table><thead><tr><th>Behaviour</th><th>What goes wrong</th><th>Rule it breaks</th></tr></thead><tbody><tr><td><code>coupon_case_sensitive</code></td><td><code>welcome10</code> is refused; only <code>WELCOME10</code> works.</td><td>FR-C-06</td></tr><tr><td><code>loyalty_cap_off_by_one</code></td><td>The 50% cap check is off by one step, so 100 points too many are accepted.</td><td>FR-L-09</td></tr></tbody></table></div>
+<div class="callout tip"><svg><use href="#i-tip"/></svg><div><p>Switch these on in <b>Back office → Behaviour</b> of this environment only, then see whether your tests catch them.</p></div></div>
+</section><section id="faq"><h2><span class="num">12</span>Questions</h2><p class="lead">Short answers to things people usually ask.</p>
+<div class="table-wrap"><table><thead><tr><th>Question</th><th>Answer</th></tr></thead><tbody><tr><td>Can I use two coupons on one order?</td><td>No. One coupon per order; applying a new one replaces the old one.</td></tr><tr><td>When do I get my points?</td><td>When the order is marked <b>delivered</b>, not when it is placed.</td></tr><tr><td>What happens to points I used if I cancel?</td><td>They are given back straight away (a <b>Refund</b> row in the history).</td></tr><tr><td>What happens to points I earned if I return items?</td><td>When the return is refunded, the points earned on the refunded part are taken back (a <b>Reverse</b> row).</td></tr><tr><td>Do points or coupons reduce shipping or tax?</td><td>They reduce the goods total. Shipping and tax are then worked out on the lower amount, which can mean losing free shipping.</td></tr><tr><td>Does this change anything on main or the wishlist branch?</td><td>No. Each branch has its own database and ports.</td></tr></tbody></table></div>
+</section><section id="related"><h2><span class="num">13</span>Related documents</h2><p class="lead">The release pack for R1.1.0 lives in <code>docs/releases/R1.1.0/</code>.</p><div class="table-wrap"><table><thead><tr><th>Document</th><th>What it holds</th></tr></thead><tbody><tr><td><a href="../../BRANCH-GUIDE-promotions.md">BRANCH-GUIDE-promotions.md</a></td><td>How to run this branch, build order and working rules.</td></tr><tr><td><a href="../../01-BRD-Business-Requirements.md">01 BRD</a></td><td>Why the release exists: goals, scope and success measures.</td></tr><tr><td><a href="../../02-FRS-Functional-Requirements.md">02 FRS</a></td><td>The exact rules (FR-C-xx, FR-L-xx, BR-S-xx). This guide quotes them.</td></tr><tr><td><a href="../../03-TDD-Technical-Design.md">03 TDD</a></td><td>File-by-file design (§4).</td></tr><tr><td><a href="../../04-Test-Strategy-and-Plan.md">04 Test plan</a></td><td>How the release is tested and which environment to report against.</td></tr><tr><td><a href="../../06-Release-Branching-Environment-Plan.md">06 Release plan</a></td><td>Branches, merge order, ports and dates.</td></tr><tr><td><a href="../../../../PARALLEL_ENVIRONMENTS.md">PARALLEL_ENVIRONMENTS.md</a></td><td>Running main and both feature branches side by side.</td></tr></tbody></table></div></section>
+    <footer>QA Automation Training Playground · Release 1.1.0 design preview · Branch <code>feature/R1.1-promotions</code>. Pictures are mock-ups drawn on the real app; they are not the finished feature.</footer>
+  </main>
+</div>
+
+<button class="menu-toggle" type="button" aria-label="Open contents">☰ Contents</button>
+
+<script>
+  // Copy buttons
+  document.querySelectorAll('.copy').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var pre = btn.closest('.code').querySelector('pre');
+      var done = function () {
+        btn.textContent = 'Copied'; btn.classList.add('done');
+        setTimeout(function () { btn.textContent = 'Copy'; btn.classList.remove('done'); }, 1500);
+      };
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(pre.innerText).then(done);
+      } else {
+        var range = document.createRange(); range.selectNodeContents(pre);
+        var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(range);
+        try { document.execCommand('copy'); done(); } finally { sel.removeAllRanges(); }
+      }
+    });
+  });
+
+  // OS tabs: the choice applies to every tab group and is remembered.
+  function chooseOs(os) {
+    document.querySelectorAll('[data-tabs]').forEach(function (group) {
+      group.querySelectorAll('[role="tab"]').forEach(function (b) { b.setAttribute('aria-selected', String(b.dataset.os === os)); });
+      group.querySelectorAll('[role="tabpanel"]').forEach(function (p) { p.hidden = p.dataset.os !== os; });
+    });
+    try { localStorage.setItem('qa-guide-os', os); } catch (e) {}
+  }
+  document.querySelectorAll('[data-tabs] [role="tab"]').forEach(function (b) {
+    b.addEventListener('click', function () { chooseOs(b.dataset.os); });
+  });
+  var saved = null;
+  try { saved = localStorage.getItem('qa-guide-os'); } catch (e) {}
+  chooseOs(saved || (/Win/.test(navigator.platform) ? 'nomake' : 'make'));
+
+  // Highlight the current section in the contents.
+  var links = Array.prototype.slice.call(document.querySelectorAll('nav.toc a'));
+  var byId = {};
+  links.forEach(function (a) { byId[a.getAttribute('href').slice(1)] = a; });
+  var observer = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (e.isIntersecting) {
+        links.forEach(function (a) { a.classList.remove('active'); });
+        if (byId[e.target.id]) byId[e.target.id].classList.add('active');
+      }
+    });
+  }, { rootMargin: '-20% 0px -70% 0px' });
+  document.querySelectorAll('main section[id]').forEach(function (s) { observer.observe(s); });
+
+  // Mobile menu
+  var toggle = document.querySelector('.menu-toggle');
+  toggle.addEventListener('click', function () { document.body.classList.toggle('menu-open'); });
+  links.forEach(function (a) { a.addEventListener('click', function () { document.body.classList.remove('menu-open'); }); });
+</script>
+</body>
+</html>

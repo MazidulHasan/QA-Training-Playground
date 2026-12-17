@@ -9,6 +9,8 @@
 | Merges | **Second**, after `feature/R1.1-wishlist`, by rebase onto `main` (planned 22 Jan 2027) |
 | Status | **In progress**: branch opened; implementation not started |
 
+> **Illustrated user guide:** [user-guide/promotions/index.html](user-guide/promotions/index.html). Open it in a browser. It explains every new screen element with highlighted, numbered pictures (design preview: the feature is not built yet).
+
 ## 1. What this branch delivers
 
 **F1 Coupon Codes:**
