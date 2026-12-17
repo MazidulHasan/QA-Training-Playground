@@ -1,0 +1,38 @@
+Test Case ID,Module,Title,Related Story,Priority,Type,Preconditions,Test Data,Steps,Expected Result,Status,Actual Result,Executed By,Execution Date,Defect (Jira)
+TC-BEH-001,Behaviour Controller,Mode is visible in the top bar,MJ-29,High,Positive,Stack running; database reset (make reset-db); profile normal; logged in as admin_user / Admin@123,-,"1. Look at the dark top bar
+2. Apply profile slow
+3. Apply profile normal","behaviour-mode shows normal, then slow, then normal; GET /api/v1/config/public agrees",Not Run,,,,
+TC-BEH-002,Behaviour Controller,Slow mode delays every API call,MJ-26,High,Positive,Stack running; database reset (make reset-db); profile normal; logged in as admin_user / Admin@123,"Profile slow, delay 1500 ms","1. Apply the slow profile
+2. Open the product list and time GET /api/v1/products",Each /api response takes at least 1.5 s and has X-Simulated-Behaviour,Not Run,,,,
+TC-BEH-003,Behaviour Controller,Endpoint-specific delay,MJ-26,Medium,Positive,Stack running; database reset (make reset-db); profile normal; logged in as admin_user / Admin@123,make api-slow ENDPOINT=/api/v1/products DELAY=3000,"1. Time /api/v1/products, /api/v1/products/1 and /api/v1/categories",Products endpoints slow by 3 s; categories not affected,Not Run,,,,
+TC-BEH-004,Behaviour Controller,Slow off removes all delays,MJ-26,Medium,Positive,Stack running; database reset (make reset-db); profile normal; logged in as admin_user / Admin@123; slow mode on,make slow-off,"1. Turn slow mode off
+2. Time the same requests",Normal response times,Not Run,,,,
+TC-BEH-005,Behaviour Controller,Failure injection,MJ-27,High,Positive,Stack running; database reset (make reset-db); profile normal; logged in as admin_user / Admin@123,make chaos-on FAILURE_RATE=50 SEED=42,"1. Send 20 requests to /api/v1/products
+2. Note which fail",About half answer 500 INTERNAL_ERROR,Not Run,,,,
+TC-BEH-006,Behaviour Controller,Seeded failures repeat,MJ-27,High,Determinism,Same as previous case,SEED=42,"1. Apply the same settings again
+2. Repeat the same 20 requests",The same requests fail in the same order,Not Run,,,,
+TC-BEH-007,Behaviour Controller,Timeouts,MJ-27,Medium,Positive,Stack running; database reset (make reset-db); profile normal; logged in as admin_user / Admin@123,make chaos-on FAILURE_RATE=0 TIMEOUT_RATE=100,1. Send a request,"Waits timeout_ms, then 504 GATEWAY_TIMEOUT",Not Run,,,,
+TC-BEH-008,Behaviour Controller,fail_after_processing with Idempotency-Key,MJ-27,High,Retry safety,Stack running; database reset (make reset-db); profile normal; logged in as admin_user / Admin@123; customer cart with one product,"fail_after_processing on, endpoint failure 100% on /api/v1/checkout","1. Customer checks out with Idempotency-Key k1
+2. Turn chaos off
+3. Retry with k1",First call: 500 but the order exists. Retry: 200 replay of the same order; only one order,Not Run,,,,
+TC-BEH-009,Behaviour Controller,Broken mode: cart tax,MJ-28,High,Defect hunt,Stack running; database reset (make reset-db); profile normal; logged in as admin_user / Admin@123; make broken-on DEFECTS=cart_tax_miscalculated,Customer cart,"1. Compare cart tax with 8% of the subtotal
+2. Place the order and compare totals","Cart charges 18%; order is correct, so cart total differs from order total",Not Run,,,,
+TC-BEH-010,Behaviour Controller,"Broken mode: search, sort, pagination",MJ-28,High,Defect hunt,"Stack running; database reset (make reset-db); profile normal; logged in as admin_user / Admin@123; DEFECTS=search_case_sensitive,price_sort_reversed,pagination_overlap",-,"1. Search WIRELESS
+2. Sort price low to high
+3. Compare page 1 and page 2",Search finds nothing; sort is reversed; page 2 starts with the last product of page 1,Not Run,,,,
+TC-BEH-011,Behaviour Controller,Broken mode: cancel keeps stock,MJ-28,High,Defect hunt,Stack running; database reset (make reset-db); profile normal; logged in as admin_user / Admin@123; DEFECTS=cancel_keeps_stock,SQL: SELECT i.quantity_available FROM inventory i JOIN products p ON p.id = i.product_id WHERE p.sku = 'SPO-004',"1. Note stock
+2. Place and cancel an order
+3. Check stock in Admin > Inventory and in SQL",Stock not restored although the audit log says stock_restored: true,Not Run,,,,
+TC-BEH-012,Behaviour Controller,Broken mode: cart ignores stock,MJ-28,Medium,Defect hunt,Stack running; database reset (make reset-db); profile normal; logged in as admin_user / Admin@123; DEFECTS=cart_ignores_stock,AUD-004 quantity 6,"1. Add 6 x AUD-004
+2. Check out",Cart accepts 6; checkout fails with 409 INSUFFICIENT_STOCK,Not Run,,,,
+TC-BEH-013,Behaviour Controller,Broken mode: UI defects,MJ-28,High,Defect hunt,"Stack running; database reset (make reset-db); profile normal; logged in as admin_user / Admin@123; DEFECTS=ui_cart_badge_stale,ui_checkout_double_submit,ui_price_rounding,ui_login_error_hidden",-,"1. Add to cart and watch the badge
+2. Double-click Place order
+3. Compare card prices with detail prices
+4. Log in with a wrong password",Badge stale; two orders created; prices rounded down; no login error shown,Not Run,,,,
+TC-BEH-014,Behaviour Controller,Back office shows true data in broken mode,MJ-28,Medium,Positive,Stack running; database reset (make reset-db); profile normal; logged in as admin_user / Admin@123; profile broken,-,1. Compare an order in the store with Admin > Orders,Admin shows the real values,Not Run,,,,
+TC-BEH-015,Behaviour Controller,Unknown profile or defect,MJ-29,Low,Negative,Stack running; database reset (make reset-db); profile normal; logged in as admin_user / Admin@123,"Profile 'fast', defect 'xyz' via the API","1. PUT /api/v1/admin/behaviour/profiles/fast
+2. Enable defect xyz",UNKNOWN_PROFILE and UNKNOWN_DEFECT,Not Run,,,,
+TC-BEH-016,Behaviour Controller,Database reset,MJ-29,High,Positive,Stack running; database reset (make reset-db); profile normal; logged in as admin_user / Admin@123; some orders and changes made,Admin > Behaviour > Reset database,"1. Reset the database
+2. Check orders and products","Seed state restored: 24 orders, 39 products; you stay logged in or are asked to log in again",Not Run,,,,
+TC-BEH-017,Behaviour Controller,Customers and support cannot use the Behaviour Controller,MJ-29,High,RBAC,Stack running; database reset (make reset-db); profile normal; logged in as support_user / Playground@123,-,"1. Open /admin/behaviour
+2. Call PUT /api/v1/admin/behaviour/profiles/slow",Access denied; 403 FORBIDDEN,Not Run,,,,

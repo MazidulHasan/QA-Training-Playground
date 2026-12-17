@@ -1,0 +1,27 @@
+Test Case ID,Module,Title,Related Story,Priority,Type,Preconditions,Test Data,Steps,Expected Result,Status,Actual Result,Executed By,Execution Date,Defect (Jira)
+TC-CAT-001,Product catalogue,Product list shows all active products,MJ-11,High,Positive,Stack running; database reset (make reset-db); profile normal,Seed: 38 active products,"1. Open /products
+2. Read the total count shown",Total is 38; inactive product BOO-004 Vintage Brass Desk Lamp is not listed,Not Run,,,,
+TC-CAT-002,Product catalogue,Hidden product is not reachable,MJ-11,Medium,Negative,Stack running; database reset (make reset-db); profile normal,BOO-004 (inactive),"1. Search for 'Brass Desk Lamp'
+2. Open its product URL directly",Not found in search; direct URL shows not-found / API 404 PRODUCT_NOT_FOUND,Not Run,,,,
+TC-CAT-003,Product catalogue,Search is case-insensitive,MJ-11,High,Positive,Stack running; database reset (make reset-db); profile normal,"wireless, WIRELESS, Wireless","1. Search for each spelling
+2. Compare the result sets",All three return the same products (e.g. SoundPro X1 Wireless Headphones),Not Run,,,,
+TC-CAT-004,Product catalogue,Search with no results,MJ-11,Medium,Negative,Stack running; database reset (make reset-db); profile normal,zzqxx,1. Search for a term that matches nothing,Empty-state message shown; no error; pagination hidden,Not Run,,,,
+TC-CAT-005,Product catalogue,Filter by category,MJ-11,High,Positive,Stack running; database reset (make reset-db); profile normal,Category Audio,"1. Select the Audio category
+2. Check each card",Only Audio products are shown; the count matches the category,Not Run,,,,
+TC-CAT-006,Product catalogue,Filter by brand and price range,MJ-11,Medium,Positive,Stack running; database reset (make reset-db); profile normal,Brand Auralis; price 20-100,"1. Select a brand
+2. Set min 20 and max 100
+3. Apply",Only matching products are shown; price bounds are inclusive,Not Run,,,,
+TC-CAT-007,Product catalogue,Invalid price range,MJ-11,Low,Negative,Stack running; database reset (make reset-db); profile normal,"min 100, max 20","1. Set min greater than max
+2. Apply",Validation message or empty result; no server error,Not Run,,,,
+TC-CAT-008,Product catalogue,Sort by price low to high,MJ-11,High,Positive,Stack running; database reset (make reset-db); profile normal,sort=price_asc,"1. Choose 'Price: low to high'
+2. Read prices on the first two pages",Prices never decrease across the list,Not Run,,,,
+TC-CAT-009,Product catalogue,"Sort by price high to low, name and rating",MJ-11,Medium,Positive,Stack running; database reset (make reset-db); profile normal,"price_desc, name_asc, name_desc, rating_desc, newest",1. Choose each sort option in turn,List order matches the chosen option each time,Not Run,,,,
+TC-CAT-010,Product catalogue,Pagination covers every product exactly once,MJ-11,High,Positive,Stack running; database reset (make reset-db); profile normal,page_size 12,"1. Go through every page
+2. Note product names",No product repeats or is missing; number of pages = ceil(38 / 12) = 4,Not Run,,,,
+TC-CAT-011,Product catalogue,Filters and sort survive a page reload,MJ-11,Medium,Positive,Stack running; database reset (make reset-db); profile normal,Category + sort + page 2,"1. Apply a filter, a sort and go to page 2
+2. Reload the page
+3. Copy the URL into a new tab","Same filter, sort and page are restored from the URL",Not Run,,,,
+TC-CAT-012,Product catalogue,Product detail page,MJ-11,High,Positive,Stack running; database reset (make reset-db); profile normal,AUD-001 SoundPro X1 Wireless Headphones,1. Click the product card,"Name, brand, price $89.99 with compare-at $109.99, stock status, images and reviews are shown",Not Run,,,,
+TC-CAT-013,Product catalogue,Out-of-stock product cannot be added,MJ-11,High,Negative,Stack running; database reset (make reset-db); profile normal; logged in as standard_user / Playground@123,AUD-005 PartyWave Portable Speaker (stock 0),"1. Open the product
+2. Try to add it to the cart",Shows Out of stock; Add to cart is disabled; API rejects with 409 INSUFFICIENT_STOCK,Not Run,,,,
+TC-CAT-014,Product catalogue,Low-stock badge,MJ-11,Low,UI,Stack running; database reset (make reset-db); profile normal,AUD-004 StudioMonitor Over-Ear Headphones (4 left),1. Open the product,Low-stock indicator is shown,Not Run,,,,

@@ -1,0 +1,30 @@
+Test Case ID,Module,Title,Related Story,Priority,Type,Preconditions,Test Data,Steps,Expected Result,Status,Actual Result,Executed By,Execution Date,Defect (Jira)
+TC-ADM-001,Admin back office & RBAC,Dashboard statistics,MJ-17,Medium,Positive,Stack running; database reset (make reset-db); profile normal; logged in as admin_user / Admin@123,Seed: 24 orders,1. Open /admin,"Revenue, orders by status and low-stock items are shown and match the seed (e.g. AUD-004 low stock)",Not Run,,,,
+TC-ADM-002,Admin back office & RBAC,"Create, edit and delete a product",MJ-17,High,Positive,Stack running; database reset (make reset-db); profile normal; logged in as admin_user / Admin@123,"SKU TST-001, name QA Test Product, price 9.99, stock 5","1. Admin > Products > New
+2. Save, then find it in the store
+3. Edit the price
+4. Delete it","Product appears in the store, the price change is visible, then it is gone (store and API 404)",Not Run,,,,
+TC-ADM-003,Admin back office & RBAC,Product validation and immutable SKU,MJ-17,Medium,Validation,Stack running; database reset (make reset-db); profile normal; logged in as admin_user / Admin@123,Negative price; change SKU of an existing product,"1. Save a product with price -1
+2. Try to change an existing SKU",422 for the price; SKU change rejected with SKU_IMMUTABLE,Not Run,,,,
+TC-ADM-004,Admin back office & RBAC,Category management,MJ-17,Medium,Positive,Stack running; database reset (make reset-db); profile normal; logged in as admin_user / Admin@123,Category QA Category,"1. Create a category
+2. Rename it
+3. Delete it",Changes are reflected in the storefront category tree,Not Run,,,,
+TC-ADM-005,Admin back office & RBAC,Inventory adjustment,MJ-17,High,Positive,Stack running; database reset (make reset-db); profile normal; logged in as admin_user / Admin@123,SPO-004 +10,"1. Admin > Inventory
+2. Adjust SPO-004 by +10",Stock increases by 10; change recorded in the audit log,Not Run,,,,
+TC-ADM-006,Admin back office & RBAC,Optimistic locking on concurrent edits,MJ-17,High,Concurrency,Stack running; database reset (make reset-db); profile normal; logged in as admin_user / Admin@123 in two tabs,Same product open in both tabs,"1. Save a change in tab 1
+2. Save a different change in tab 2 (stale version)",Tab 2 gets 409 VERSION_CONFLICT; tab 1's change is kept,Not Run,,,,
+TC-ADM-007,Admin back office & RBAC,Order status workflow,MJ-17,High,Positive,Stack running; database reset (make reset-db); profile normal; logged in as admin_user / Admin@123,ORD-100021 (confirmed),"1. Move it to processing, then shipped, then delivered",Each step succeeds; customer gets a notification each time,Not Run,,,,
+TC-ADM-008,Admin back office & RBAC,Skipping an order status is rejected,MJ-17,High,Negative,Stack running; database reset (make reset-db); profile normal; logged in as admin_user / Admin@123,ORD-100021 (confirmed) to delivered,1. Try to move a confirmed order directly to delivered (API),409 INVALID_STATUS_TRANSITION,Not Run,,,,
+TC-ADM-009,Admin back office & RBAC,Users: deactivate and reactivate,MJ-17,Medium,Positive,Stack running; database reset (make reset-db); profile normal; logged in as admin_user / Admin@123,noah_kim,"1. Deactivate noah_kim
+2. Try to log in as noah_kim
+3. Reactivate","Login fails with ACCOUNT_DISABLED while deactivated, works after reactivation",Not Run,,,,
+TC-ADM-010,Admin back office & RBAC,Admin cannot modify own account role,MJ-17,Medium,Negative,Stack running; database reset (make reset-db); profile normal; logged in as admin_user / Admin@123,admin_user,1. Try to deactivate or change the role of admin_user itself,Rejected with CANNOT_MODIFY_SELF,Not Run,,,,
+TC-ADM-011,Admin back office & RBAC,Audit log records admin actions,MJ-17,Medium,Positive,Stack running; database reset (make reset-db); profile normal; logged in as admin_user / Admin@123; after the actions above,-,"1. Open Admin > Audit logs
+2. Filter by an action","Entries show who, what and when; filter works",Not Run,,,,
+TC-ADM-012,Admin back office & RBAC,Support role sees a limited back office,MJ-17,High,RBAC,Stack running; database reset (make reset-db); profile normal; logged in as support_user / Playground@123,-,"1. Open /admin
+2. Check the side menu
+3. Open /admin/settings and /admin/behaviour by URL","Orders, returns, reviews, users (read only), inventory (read only), payments visible; Settings and Behaviour hidden and access denied",Not Run,,,,
+TC-ADM-013,Admin back office & RBAC,Support cannot write products or users,MJ-17,High,RBAC,Stack running; database reset (make reset-db); profile normal; logged in as support_user / Playground@123,API with support token,"1. POST /api/v1/admin/products
+2. PATCH /api/v1/admin/users/{id}","403 FORBIDDEN; details name the missing permission (products:write, users:write)",Not Run,,,,
+TC-ADM-014,Admin back office & RBAC,Customer cannot open the back office,MJ-17,High,RBAC,Stack running; database reset (make reset-db); profile normal; logged in as standard_user / Playground@123,-,"1. Open /admin
+2. Call GET /api/v1/admin/dashboard",access-denied page; API 403,Not Run,,,,

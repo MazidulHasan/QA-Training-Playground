@@ -1,0 +1,23 @@
+Test Case ID,Module,Title,Related Story,Priority,Type,Preconditions,Test Data,Steps,Expected Result,Status,Actual Result,Executed By,Execution Date,Defect (Jira)
+TC-RET-001,Returns & reviews,Request a return for a delivered order in the window,MJ-15,High,Positive,"Stack running; database reset (make reset-db); profile normal; logged in as admin_user / Admin@123 (second browser); customer standard_user places an order, admin moves it confirmed > processing > shipped > delivered",Reason: damaged,"1. As the customer open the delivered order
+2. Click Request return, choose item, quantity and reason
+3. Submit",Return created with status requested; visible in /returns and in Admin > Returns,Not Run,,,,
+TC-RET-002,Returns & reviews,Return window expired,MJ-15,High,Negative,Stack running; database reset (make reset-db); profile normal; logged in as olivia_martin,"ORD-100003 (delivered early 2026, window 30 days)","1. Open the order
+2. Try to request a return",Not allowed; API answers 409 RETURN_WINDOW_EXPIRED,Not Run,,,,
+TC-RET-003,Returns & reviews,Return not possible for undelivered order,MJ-15,Medium,Negative,Stack running; database reset (make reset-db); profile normal; logged in as standard_user / Playground@123,ORD-100016 (shipped),"1. Open the order
+2. Look for Request return / call the API",Return option missing; API rejects the request,Not Run,,,,
+TC-RET-004,Returns & reviews,Return workflow approve > received > refunded,MJ-15,High,Positive,Stack running; database reset (make reset-db); profile normal; logged in as admin_user / Admin@123; a requested return exists,-,"1. Approve the return
+2. Mark it received
+3. Refund it",Each status is accepted in this order; customer sees the status change and gets notifications,Not Run,,,,
+TC-RET-005,Returns & reviews,Invalid return transition,MJ-15,Medium,Negative,Stack running; database reset (make reset-db); profile normal; logged in as admin_user / Admin@123; a requested return exists,requested > refunded,1. Try to refund a return that is only requested (API),409 INVALID_STATUS_TRANSITION,Not Run,,,,
+TC-RET-006,Returns & reviews,Reject a return,MJ-15,Medium,Positive,Stack running; database reset (make reset-db); profile normal; logged in as support_user / Playground@123; a requested return exists,-,"1. Open Admin > Returns
+2. Reject the return",Status rejected; support is allowed to do this,Not Run,,,,
+TC-RET-007,Returns & reviews,Write a review for a purchased product,MJ-15,High,Positive,Stack running; database reset (make reset-db); profile normal; logged in as standard_user / Playground@123,"A product from a delivered order of standard_user; rating 4, text","1. Open the product
+2. Write a review and submit",Review published; average rating and review count update,Not Run,,,,
+TC-RET-008,Returns & reviews,Review a product not purchased,MJ-15,High,Negative,Stack running; database reset (make reset-db); profile normal; logged in as standard_user / Playground@123,A product standard_user never ordered,1. Try to review it,Not allowed; API answers NOT_PURCHASED,Not Run,,,,
+TC-RET-009,Returns & reviews,Second review for the same product,MJ-15,Medium,Negative,Stack running; database reset (make reset-db); profile normal; logged in as standard_user / Playground@123; already reviewed the product,-,1. Try to review the same product again,Rejected with ALREADY_REVIEWED,Not Run,,,,
+TC-RET-010,Returns & reviews,Rating boundaries,MJ-15,Medium,Boundary,Stack running; database reset (make reset-db); profile normal; logged in as standard_user / Playground@123,"Ratings 0, 1, 5, 6",1. Submit each rating through the API,1 and 5 accepted; 0 and 6 give 422 VALIDATION_ERROR,Not Run,,,,
+TC-RET-011,Returns & reviews,Edit and delete own review,MJ-15,Medium,Positive,Stack running; database reset (make reset-db); profile normal; logged in as standard_user / Playground@123; own review exists,-,"1. Edit the text and rating
+2. Delete the review","Changes are saved, then the review disappears; product rating recalculated",Not Run,,,,
+TC-RET-012,Returns & reviews,Moderate a review,MJ-15,Medium,Positive,Stack running; database reset (make reset-db); profile normal; logged in as admin_user / Admin@123,Any published review,"1. Open Admin > Reviews
+2. Reject the review",Review is no longer shown on the product page,Not Run,,,,

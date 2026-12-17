@@ -1,0 +1,43 @@
+Test Case ID,Module,Title,Related Story,Priority,Type,Preconditions,Test Data,Steps,Expected Result,Status,Actual Result,Executed By,Execution Date,Defect (Jira)
+TC-AUTH-001,Authentication & session,Login with valid username,MJ-7,High,Positive,Stack running; database reset (make reset-db); profile normal,standard_user / Playground@123,"1. Open /login
+2. Enter username and password
+3. Click Log in",Redirected to /account; header shows the user menu and cart; no error shown,Not Run,,,,
+TC-AUTH-002,Authentication & session,Login with e-mail instead of username,MJ-7,Medium,Positive,Stack running; database reset (make reset-db); profile normal,E-mail of standard_user (from Admin > Users) / Playground@123,"1. Open /login
+2. Enter the e-mail address and password
+3. Click Log in",Login succeeds exactly as with the username,Not Run,,,,
+TC-AUTH-003,Authentication & session,Login with wrong password,MJ-7,High,Negative,Stack running; database reset (make reset-db); profile normal,standard_user / WrongPass1,"1. Open /login
+2. Enter a valid username and a wrong password
+3. Click Log in",Error message shown in login-error; user stays on /login; API answers 401 INVALID_CREDENTIALS,Not Run,,,,
+TC-AUTH-004,Authentication & session,Login with unknown username,MJ-7,Medium,Negative,Stack running; database reset (make reset-db); profile normal,no_such_user / Playground@123,"1. Open /login
+2. Enter an unknown username
+3. Click Log in",Same generic error as a wrong password (no hint whether the user exists); 401 INVALID_CREDENTIALS,Not Run,,,,
+TC-AUTH-005,Authentication & session,Locked account cannot log in,MJ-7,High,Negative,Stack running; database reset (make reset-db); profile normal,locked_out_user / Playground@123,"1. Open /login
+2. Enter locked_out_user with the correct password
+3. Click Log in",Locked-account message shown; API answers 403 ACCOUNT_LOCKED; no session created,Not Run,,,,
+TC-AUTH-006,Authentication & session,Deactivated account cannot log in,MJ-7,High,Negative,Stack running; database reset (make reset-db); profile normal,ethan_davis / Playground@123,"1. Open /login
+2. Enter ethan_davis with the correct password
+3. Click Log in",Error shown; API answers 403 ACCOUNT_DISABLED,Not Run,,,,
+TC-AUTH-007,Authentication & session,Empty fields are validated on the client,MJ-7,Medium,Validation,Stack running; database reset (make reset-db); profile normal,Blank username and password,"1. Open /login
+2. Leave both fields empty
+3. Click Log in",Field errors appear under both inputs; no request is sent (check the Network tab),Not Run,,,,
+TC-AUTH-008,Authentication & session,Password visibility toggle,MJ-7,Low,UI,Stack running; database reset (make reset-db); profile normal,Any password,"1. Type a password
+2. Click the eye icon (login-password-toggle)
+3. Click it again","Password is shown as plain text, then masked again",Not Run,,,,
+TC-AUTH-009,Authentication & session,Register a new customer,MJ-7,High,Positive,Stack running; database reset (make reset-db); profile normal,"Username new_tester01, unique e-mail, password Str0ngPassw0rd, first/last name","1. Open /login and click Register
+2. Fill in all required fields
+3. Submit",Account created; redirected to login with the registered message; new user can log in,Not Run,,,,
+TC-AUTH-010,Authentication & session,Register with an existing username or e-mail,MJ-7,High,Negative,Stack running; database reset (make reset-db); profile normal,Username standard_user,"1. Open the registration form
+2. Enter an existing username (then repeat with an existing e-mail)
+3. Submit",Registration rejected with USER_ALREADY_EXISTS; message names the conflicting field,Not Run,,,,
+TC-AUTH-011,Authentication & session,Register: username and password boundaries,MJ-7,Medium,Boundary,Stack running; database reset (make reset-db); profile normal,"Username: ab (2 chars), abc (3), 50 chars, 51 chars, Upper_Case; Password: 7 chars, 8 chars, 64 chars, 65 chars","1. Submit the form once per value
+2. Note which values are accepted","Username must be 3-50 chars of lowercase letters, digits, _ and . ; password 8-64 chars. Out-of-range values give 422 VALIDATION_ERROR with details[].field",Not Run,,,,
+TC-AUTH-012,Authentication & session,Logout ends the session,MJ-7,High,Positive,Stack running; database reset (make reset-db); profile normal; logged in as standard_user / Playground@123,-,"1. Open the user menu
+2. Click Log out
+3. Press browser Back and open /account",Redirected to /login; protected pages require login again; the refresh token is revoked,Not Run,,,,
+TC-AUTH-013,Authentication & session,Protected page redirects anonymous users,MJ-7,Medium,Security,Stack running; database reset (make reset-db); profile normal,Not logged in,"1. Open /account, /orders and /cart directly by URL",Each page redirects to /login; after logging in the user returns to the requested page,Not Run,,,,
+TC-AUTH-014,Authentication & session,Expired access token is refreshed silently,MJ-7,Medium,Session,Stack running; database reset (make reset-db); profile normal; ACCESS_TOKEN_EXPIRE_MINUTES=1 in .env and make restart,standard_user,"1. Log in
+2. Wait more than one minute
+3. Navigate to Orders",Page loads without asking to log in again (token refreshed in the background; one 401 TOKEN_EXPIRED followed by a refresh in the Network tab),Not Run,,,,
+TC-AUTH-015,Authentication & session,Revoked refresh token ends the session in other tabs,MJ-7,Low,Session,Same as previous case,standard_user in two tabs,"1. Log in and open the site in two tabs
+2. Log out in tab 1
+3. Wait for the access token to expire, then act in tab 2",Tab 2 shows a session-expired message and goes to /login,Not Run,,,,

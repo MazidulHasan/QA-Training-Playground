@@ -1,0 +1,24 @@
+Test Case ID,Module,Title,Related Story,Priority,Type,Preconditions,Test Data,Steps,Expected Result,Status,Actual Result,Executed By,Execution Date,Defect (Jira)
+TC-SQL-001,SQL Practice,Run a SELECT,MJ-21,High,Positive,Stack running; database reset (make reset-db); profile normal; logged in as standard_user / Playground@123,"SELECT sku, name, price FROM products ORDER BY price DESC LIMIT 5","1. Open /sql
+2. Run the query","Result grid with 5 rows, row count and execution time",Not Run,,,,
+TC-SQL-002,SQL Practice,Schema browser,MJ-21,Medium,Positive,Stack running; database reset (make reset-db); profile normal; logged in as standard_user / Playground@123,-,"1. Open the schema panel
+2. Expand the orders table","Columns, types, keys and relationships are listed",Not Run,,,,
+TC-SQL-003,SQL Practice,Auto-checked exercise solved,MJ-21,High,Positive,Stack running; database reset (make reset-db); profile normal; logged in as standard_user / Playground@123,First exercise,"1. Open an exercise
+2. Write the correct query
+3. Click Check",Marked as solved,Not Run,,,,
+TC-SQL-004,SQL Practice,Auto-checked exercise wrong answer,MJ-21,Medium,Negative,Stack running; database reset (make reset-db); profile normal; logged in as standard_user / Playground@123,Any exercise,1. Submit a query with the wrong result,Marked as not correct with a hint; nothing saved as solved,Not Run,,,,
+TC-SQL-005,SQL Practice,Dry run rolls back a write,MJ-21,High,Positive,Stack running; database reset (make reset-db); profile normal; logged in as standard_user / Playground@123,UPDATE products SET price = 1 WHERE sku = 'SPO-004',"1. Run the UPDATE with Dry run on
+2. Check the product price in the store",Reports 1 row affected; price is still 18.99,Not Run,,,,
+TC-SQL-006,SQL Practice,Write without dry run changes data,MJ-21,Medium,Positive,Stack running; database reset (make reset-db); profile normal; logged in as standard_user / Playground@123,INSERT a category,"1. Run an INSERT with Dry run off
+2. Check the storefront and API
+3. make reset-db afterwards",New category visible in the UI and the API,Not Run,,,,
+TC-SQL-007,SQL Practice,Dangerous statements are blocked,MJ-21,High,Security,Stack running; database reset (make reset-db); profile normal; logged in as standard_user / Playground@123,DROP TABLE products; TRUNCATE orders; ALTER TABLE users ...,1. Run each statement,Each rejected with 422 STATEMENT_NOT_ALLOWED; nothing changes,Not Run,,,,
+TC-SQL-008,SQL Practice,Multiple statements rejected,MJ-21,Medium,Negative,Stack running; database reset (make reset-db); profile normal; logged in as standard_user / Playground@123,SELECT 1; SELECT 2,1. Run the text,Rejected with MULTIPLE_STATEMENTS,Not Run,,,,
+TC-SQL-009,SQL Practice,Syntax error is reported clearly,MJ-21,Medium,Negative,Stack running; database reset (make reset-db); profile normal; logged in as standard_user / Playground@123,SELEC * FROM products,1. Run the query,SQL_SYNTAX_ERROR with position and hint,Not Run,,,,
+TC-SQL-010,SQL Practice,Hidden tables are not readable,MJ-21,High,Security,Stack running; database reset (make reset-db); profile normal; logged in as standard_user / Playground@123,SELECT * FROM refresh_tokens,1. Run the query,Permission error; no credentials or tokens exposed,Not Run,,,,
+TC-SQL-011,SQL Practice,Large result is truncated,MJ-21,Low,Boundary,Stack running; database reset (make reset-db); profile normal; logged in as standard_user / Playground@123,"SELECT * FROM generate_series(1, 10000)",1. Run the query,Only max_rows rows returned (default 500) and the result is flagged as truncated,Not Run,,,,
+TC-SQL-012,SQL Practice,Query history,MJ-21,Low,Positive,Stack running; database reset (make reset-db); profile normal; logged in as standard_user / Playground@123; a few queries run,-,"1. Open History
+2. Re-run one entry
+3. Clear history",History lists the queries newest first; clearing empties it,Not Run,,,,
+TC-SQL-013,SQL Practice,Disable SQL Practice,MJ-22,High,Positive,Stack running; database reset (make reset-db); profile normal; logged in as admin_user / Admin@123,Admin > Settings: SQL Practice off,"1. Turn SQL Practice off
+2. As a customer, open /sql and call POST /api/v1/sql-practice/execute",Nav link hidden; page shows a disabled message; API answers 403 FEATURE_DISABLED; change appears in the audit log,Not Run,,,,

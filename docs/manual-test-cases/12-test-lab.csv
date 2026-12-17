@@ -1,0 +1,15 @@
+Test Case ID,Module,Title,Related Story,Priority,Type,Preconditions,Test Data,Steps,Expected Result,Status,Actual Result,Executed By,Execution Date,Defect (Jira)
+TC-LAB-001,Test Lab,Test Lab opens from the header,MJ-25,Medium,Positive,Stack running; database reset (make reset-db); profile normal,-,1. Click Test Lab in the header,/lab opens with all challenges (lab-page),Not Run,,,,
+TC-LAB-002,Test Lab,Generated ids change on every load,MJ-25,Medium,Dynamic,Stack running; database reset (make reset-db); profile normal,-,"1. Inspect the element ids
+2. Click Regenerate or reload",id attributes change; data-testid values stay the same,Not Run,,,,
+TC-LAB-003,Test Lab,Delayed element,MJ-25,High,Waits,Stack running; database reset (make reset-db); profile normal,-,1. Click Start (lab-delayed-start),"A spinner shows, then the result appears after the delay",Not Run,,,,
+TC-LAB-004,Test Lab,Shuffled list,MJ-25,Medium,Dynamic,Stack running; database reset (make reset-db); profile normal,-,"1. Note the list order
+2. Reload",Order changes on each load; items and prices are the same,Not Run,,,,
+TC-LAB-005,Test Lab,Disappearing message,MJ-25,Medium,Waits,Stack running; database reset (make reset-db); profile normal,-,1. Click the trigger,Message shows and disappears after about 3 s,Not Run,,,,
+TC-LAB-006,Test Lab,Button enabled later,MJ-25,Medium,Waits,Stack running; database reset (make reset-db); profile normal,-,"1. Try Continue at once
+2. Accept the terms
+3. Click Continue","Continue is disabled at first, enabled after the condition, then shows the result",Not Run,,,,
+TC-LAB-007,Test Lab,Live stock refresh,MJ-25,Low,Dynamic,Stack running; database reset (make reset-db); profile normal,-,1. Watch the live stock block for 15 s,Stock and the checked-at time update about every 5 s from the API,Not Run,,,,
+TC-LAB-008,Test Lab,Seed makes random parts repeatable,MJ-25,High,Determinism,Stack running; database reset (make reset-db); profile normal,/lab?seed=42,1. Open with ?seed=42 twice,Ids and list order are identical both times,Not Run,,,,
+TC-LAB-009,Test Lab,Delay parameter changes waits,MJ-25,Low,Waits,Stack running; database reset (make reset-db); profile normal,/lab?delay=500,"1. Open with ?delay=500
+2. Run the delayed element",Result appears after about 0.5 s,Not Run,,,,

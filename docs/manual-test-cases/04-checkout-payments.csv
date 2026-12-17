@@ -1,0 +1,27 @@
+Test Case ID,Module,Title,Related Story,Priority,Type,Preconditions,Test Data,Steps,Expected Result,Status,Actual Result,Executed By,Execution Date,Defect (Jira)
+TC-CHK-001,Checkout & payments,Checkout with an approved card,MJ-13,High,Positive,Stack running; database reset (make reset-db); profile normal; logged in as standard_user / Playground@123; SPO-004 in the cart,"Card 4242 4242 4242 4242, any future expiry, CVC 123","1. Open /checkout
+2. Choose the default address
+3. Pay by card
+4. Click Place order",Confirmation page; order number ORD-###### ; status confirmed; cart empty; stock of SPO-004 reduced by 1,Not Run,,,,
+TC-CHK-002,Checkout & payments,Checkout with PayPal,MJ-13,Medium,Positive,Stack running; database reset (make reset-db); profile normal; logged in as standard_user / Playground@123; product in the cart,PayPal,"1. Choose PayPal
+2. Place order",Order created and confirmed; payment method PayPal,Not Run,,,,
+TC-CHK-003,Checkout & payments,Checkout with cash on delivery,MJ-13,Medium,Positive,Stack running; database reset (make reset-db); profile normal; logged in as standard_user / Playground@123; product in the cart,Cash on delivery,"1. Choose cash on delivery
+2. Place order",Order created with status pending (payment on delivery),Not Run,,,,
+TC-CHK-004,Checkout & payments,Declined card keeps the cart,MJ-13,High,Negative,Stack running; database reset (make reset-db); profile normal; logged in as standard_user / Playground@123; product in the cart,4000 0000 0000 0002,"1. Pay with the declined card
+2. Place order",Error 'Card declined.'; cart still has the products; stock unchanged; a payment_failed order is recorded,Not Run,,,,
+TC-CHK-005,Checkout & payments,Other declined cards show their reason,MJ-13,Medium,Negative,Stack running; database reset (make reset-db); profile normal; logged in as standard_user / Playground@123; product in the cart,"4000 0000 0000 9995 (insufficient funds), 0069 (expired), 0127 (incorrect CVC)",1. Try each card,Each shows its specific decline message,Not Run,,,,
+TC-CHK-006,Checkout & payments,Invalid card number (Luhn),MJ-13,Medium,Validation,Stack running; database reset (make reset-db); profile normal; logged in as standard_user / Playground@123; product in the cart,4242 4242 4242 4241,"1. Enter the card number
+2. Place order",Rejected as invalid before payment; no order created,Not Run,,,,
+TC-CHK-007,Checkout & payments,Checkout without an address,MJ-13,Medium,Negative,Stack running; database reset (make reset-db); profile normal; logged in as a newly registered user with no addresses,-,"1. Add a product
+2. Open checkout without adding an address",User is asked to add an address; order cannot be placed,Not Run,,,,
+TC-CHK-008,Checkout & payments,Checkout with an empty cart,MJ-13,Medium,Negative,Stack running; database reset (make reset-db); profile normal; logged in as standard_user / Playground@123; empty cart,POST /api/v1/checkout,1. Open /checkout or call the API,Checkout not possible; API answers 4xx with a clear error code,Not Run,,,,
+TC-CHK-009,Checkout & payments,Idempotent retry returns the same order,MJ-13,High,API,Stack running; database reset (make reset-db); profile normal; logged in as standard_user / Playground@123; product in the cart,Header Idempotency-Key: test-key-001 (Postman/Swagger),"1. POST /api/v1/checkout with the key
+2. Send the same request again","First: 201 with the order. Second: 200, header Idempotent-Replayed: true, same order number. Only one order in Orders",Not Run,,,,
+TC-CHK-010,Checkout & payments,Last unit bought by two customers at once,MJ-13,Medium,Concurrency,"Stack running; database reset (make reset-db); profile normal; two customers, product with stock 1 (set in Admin > Inventory)",Two browser sessions,"1. Both customers add the product
+2. Both click Place order at the same time","Exactly one order succeeds; the other gets 409 INSUFFICIENT_STOCK; stock is 0, never negative",Not Run,,,,
+TC-CHK-011,Checkout & payments,Order prices are frozen at purchase,MJ-13,Medium,Data integrity,Stack running; database reset (make reset-db); profile normal; logged in as standard_user / Playground@123,Admin changes the price after the order,"1. Place an order
+2. As admin, change that product's price
+3. Open the order again",Order lines keep the original unit price and totals,Not Run,,,,
+TC-CHK-012,Checkout & payments,Order totals match the cart,MJ-13,High,Business rule,Stack running; database reset (make reset-db); profile normal; logged in as standard_user / Playground@123; several products in the cart,-,"1. Note cart subtotal, shipping, tax, total
+2. Place order
+3. Compare with the order detail",All four values are identical,Not Run,,,,

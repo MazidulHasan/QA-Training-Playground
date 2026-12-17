@@ -1,0 +1,18 @@
+Test Case ID,Module,Title,Related Story,Priority,Type,Preconditions,Test Data,Steps,Expected Result,Status,Actual Result,Executed By,Execution Date,Defect (Jira)
+TC-MCP-001,MCP server,Health without token,MJ-31,Medium,Positive,Stack running; database reset (make reset-db); profile normal,GET http://localhost:8765/healthz,1. Send the request,200 without a token,Not Run,,,,
+TC-MCP-002,MCP server,MCP endpoint requires a token,MJ-31,High,Security,Stack running; database reset (make reset-db); profile normal,"POST http://localhost:8765/mcp without Authorization, then with a wrong token",1. Send both requests,Both 401; no tool list returned,Not Run,,,,
+TC-MCP-003,MCP server,Connect Claude Code with the read token,MJ-31,High,Positive,Stack running; database reset (make reset-db); profile normal; make mcp-info,MCP_READ_TOKEN,"1. claude mcp add --transport http qa-playground http://localhost:8765/mcp --header 'Authorization: Bearer <token>'
+2. Run /mcp in Claude Code",Server connected; tools listed,Not Run,,,,
+TC-MCP-004,MCP server,Schema discovery,MJ-32,High,Positive,Read token connected,-,"1. Ask the agent to call list_tables, get_table_structure('orders') and get_table_relationships('orders')","Tables, columns and foreign keys returned",Not Run,,,,
+TC-MCP-005,MCP server,Hidden tables,MJ-32,High,Security,Read token connected,get_table_structure('refresh_tokens'),1. Call the tool,"Refused: credentials, refresh tokens and SQL history are hidden",Not Run,,,,
+TC-MCP-006,MCP server,Read-only query,MJ-33,High,Positive,Read token connected,"SELECT order_number, status FROM orders ORDER BY id LIMIT 5",1. Call execute_read_query,"5 rows returned, starting with ORD-100001",Not Run,,,,
+TC-MCP-007,MCP server,Writes are rejected,MJ-33,High,Security,Read token connected,UPDATE products SET price = 0; DELETE FROM orders,1. Call execute_read_query with each statement,Rejected; data unchanged (check in SQL Practice),Not Run,,,,
+TC-MCP-008,MCP server,Row cap,MJ-33,Low,Boundary,Read token connected,"SELECT * FROM generate_series(1, 5000)",1. Call execute_read_query,Only MCP_MAX_ROWS rows (default 200) and truncated = true,Not Run,,,,
+TC-MCP-009,MCP server,Domain lookups,MJ-33,Medium,Positive,Read token connected,"get_order_details('ORD-100003'), get_product_inventory('AUD-004'), get_user_by_email(<olivia's e-mail>)",1. Call each tool,Correct data returned; no password hashes,Not Run,,,,
+TC-MCP-010,MCP server,Application state tools,MJ-34,Medium,Positive,Read token connected,-,"1. Call get_application_state, get_enabled_features, get_api_endpoints","Current behaviour mode, feature flags and endpoint list returned",Not Run,,,,
+TC-MCP-011,MCP server,Admin tools refused for the read token,MJ-34,High,Security,Read token connected,enable_slow_mode,1. Call enable_slow_mode,Refused; mode unchanged,Not Run,,,,
+TC-MCP-012,MCP server,Admin tools change the application,MJ-34,High,Positive,Admin token connected,"apply_behaviour_profile('slow'), then 'normal'","1. Apply slow
+2. Check the web app top bar
+3. Apply normal","Top bar shows slow, then normal; entries in the audit log",Not Run,,,,
+TC-MCP-013,MCP server,Reset the database from MCP,MJ-34,Medium,Positive,Admin token connected; some test orders placed,reset_test_database,"1. Call the tool
+2. Check order count",Back to the 24 seed orders,Not Run,,,,

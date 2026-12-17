@@ -1,0 +1,26 @@
+Test Case ID,Module,Title,Related Story,Priority,Type,Preconditions,Test Data,Steps,Expected Result,Status,Actual Result,Executed By,Execution Date,Defect (Jira)
+TC-ACC-001,Customer account,View profile,MJ-16,Medium,Positive,Stack running; database reset (make reset-db); profile normal; logged in as standard_user / Playground@123,-,1. Open /account,"Username, e-mail, first and last name, phone are shown",Not Run,,,,
+TC-ACC-002,Customer account,Update profile,MJ-16,High,Positive,Stack running; database reset (make reset-db); profile normal; logged in as standard_user / Playground@123,"First name Jamie, phone +1-555-0199","1. Edit the fields
+2. Save
+3. Reload",Success message; new values persist after reload,Not Run,,,,
+TC-ACC-003,Customer account,Invalid phone number,MJ-16,Medium,Validation,Stack running; database reset (make reset-db); profile normal; logged in as standard_user / Playground@123,Phone 'abc',"1. Enter the phone
+2. Save",Field error; API 422 VALIDATION_ERROR with details[].field = phone,Not Run,,,,
+TC-ACC-004,Customer account,Change password,MJ-16,High,Positive,Stack running; database reset (make reset-db); profile normal; logged in as standard_user / Playground@123,"Current Playground@123, new NewPassw0rd!","1. Open change password
+2. Enter current and new password
+3. Save
+4. Log out and log in with the new password",Password changed; old password no longer works; other sessions are signed out,Not Run,,,,
+TC-ACC-005,Customer account,Change password with wrong current password,MJ-16,High,Negative,Stack running; database reset (make reset-db); profile normal; logged in as standard_user / Playground@123,Current WrongPass,"1. Enter a wrong current password
+2. Save",Rejected; password unchanged,Not Run,,,,
+TC-ACC-006,Customer account,New password length boundaries,MJ-16,Medium,Boundary,Stack running; database reset (make reset-db); profile normal; logged in as standard_user / Playground@123,"7, 8, 64, 65 characters",1. Try each length,8 and 64 accepted; 7 and 65 rejected with 422,Not Run,,,,
+TC-ACC-007,Customer account,Add an address,MJ-16,High,Positive,Stack running; database reset (make reset-db); profile normal; logged in as standard_user / Playground@123,"Home, Alex Carter, 742 Evergreen Terrace, Springfield, IL, 62704, US","1. Open Addresses
+2. Add the address
+3. Save",Address appears in the list and can be chosen at checkout,Not Run,,,,
+TC-ACC-008,Customer account,Address validation,MJ-16,High,Validation,Stack running; database reset (make reset-db); profile normal; logged in as standard_user / Playground@123,"Country USA (3 letters), postal code 'ab', city 'X'","1. Enter invalid values
+2. Save","One error per invalid field: country must be 2 letters, postal code 3-20 chars, city at least 2 chars",Not Run,,,,
+TC-ACC-009,Customer account,"Edit, set default and delete an address",MJ-16,Medium,Positive,Stack running; database reset (make reset-db); profile normal; logged in as standard_user / Playground@123; two addresses,-,"1. Edit one address
+2. Set the other as default
+3. Delete the first",Each change is saved; the default is preselected at checkout,Not Run,,,,
+TC-ACC-010,Customer account,Notifications: unread count and mark as read,MJ-16,Medium,Positive,Stack running; database reset (make reset-db); profile normal; logged in as standard_user / Playground@123; at least one unread notification (e.g. after placing an order),-,"1. Check the bell badge
+2. Open Notifications
+3. Mark one as read, then Mark all as read",Badge shows the unread count and drops to 0,Not Run,,,,
+TC-ACC-011,Customer account,Delete a notification,MJ-16,Low,Positive,Stack running; database reset (make reset-db); profile normal; logged in as standard_user / Playground@123; a notification exists,-,1. Delete it,Notification removed from the list,Not Run,,,,

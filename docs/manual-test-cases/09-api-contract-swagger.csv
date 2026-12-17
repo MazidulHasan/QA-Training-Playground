@@ -1,0 +1,24 @@
+Test Case ID,Module,Title,Related Story,Priority,Type,Preconditions,Test Data,Steps,Expected Result,Status,Actual Result,Executed By,Execution Date,Defect (Jira)
+TC-API-001,API contract & Swagger,Swagger UI loads,MJ-20,High,Positive,Stack running; database reset (make reset-db); profile normal,-,"1. Open /docs
+2. Open /redoc
+3. Open /openapi.json",All three load; endpoints grouped by tag with summaries,Not Run,,,,
+TC-API-002,API contract & Swagger,Authorize in Swagger and call a protected endpoint,MJ-20,High,Positive,Stack running; database reset (make reset-db); profile normal,standard_user,"1. Call POST /api/v1/auth/login in Swagger
+2. Copy the access token into Authorize
+3. Call GET /api/v1/users/me",200 with the profile of standard_user,Not Run,,,,
+TC-API-003,API contract & Swagger,Health and readiness,MJ-9,Medium,Positive,Stack running; database reset (make reset-db); profile normal,-,"1. GET /api/v1/health
+2. GET /api/v1/health/ready",Both 200; ready reports the database as reachable,Not Run,,,,
+TC-API-004,API contract & Swagger,Every response has a request id,MJ-9,Medium,Positive,Stack running; database reset (make reset-db); profile normal,Any request,"1. Send any request
+2. Read the X-Request-ID header
+3. Cause an error and compare request_id in the body",Header present on every response; equals request_id in error bodies,Not Run,,,,
+TC-API-005,API contract & Swagger,Uniform error body,MJ-19,High,Contract,Stack running; database reset (make reset-db); profile normal,GET /api/v1/products/999999,1. Send the request,"404 with body { code: PRODUCT_NOT_FOUND, message, details, request_id }",Not Run,,,,
+TC-API-006,API contract & Swagger,Validation errors name the field,MJ-19,High,Contract,Stack running; database reset (make reset-db); profile normal,POST /api/v1/auth/register with missing e-mail and password 'abc',1. Send the request,422 VALIDATION_ERROR; one details entry per problem with field and message,Not Run,,,,
+TC-API-007,API contract & Swagger,Wrong data types,MJ-19,Medium,Negative,Stack running; database reset (make reset-db); profile normal; logged in as standard_user / Playground@123,POST /api/v1/cart/items with quantity 'two',1. Send the request,422 VALIDATION_ERROR; details[].field = quantity,Not Run,,,,
+TC-API-008,API contract & Swagger,401 vs 403,MJ-19,High,Security,Stack running; database reset (make reset-db); profile normal,GET /api/v1/admin/users without token and with a customer token,1. Send both requests,Without token: 401 NOT_AUTHENTICATED. Customer token: 403 FORBIDDEN,Not Run,,,,
+TC-API-009,API contract & Swagger,Pagination contract,MJ-19,Medium,Contract,Stack running; database reset (make reset-db); profile normal,GET /api/v1/products?page=1&page_size=10,"1. Send the request
+2. Request a page past the end","Body has items, total, page, page_size, pages; pages = ceil(total / page_size); a page past the end returns an empty items list",Not Run,,,,
+TC-API-010,API contract & Swagger,CRUD status codes,MJ-19,Medium,Contract,Stack running; database reset (make reset-db); profile normal; logged in as admin_user / Admin@123,Admin category endpoints,"1. POST a category
+2. GET it
+3. PUT / PATCH it
+4. DELETE it
+5. GET it again","201, 200, 200, 204, then 404",Not Run,,,,
+TC-API-011,API contract & Swagger,Public config,MJ-19,Low,Positive,Stack running; database reset (make reset-db); profile normal,GET /api/v1/config/public,1. Send the request,"Returns feature flags (SQL Practice, personas) and the current behaviour mode",Not Run,,,,

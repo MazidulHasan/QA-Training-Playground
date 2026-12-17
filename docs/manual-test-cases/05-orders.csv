@@ -1,0 +1,16 @@
+Test Case ID,Module,Title,Related Story,Priority,Type,Preconditions,Test Data,Steps,Expected Result,Status,Actual Result,Executed By,Execution Date,Defect (Jira)
+TC-ORD-001,Orders,Order history lists the user's orders,MJ-14,High,Positive,Stack running; database reset (make reset-db); profile normal; logged in as standard_user / Playground@123,"standard_user seed orders ORD-100002, 100008, 100016, 100019",1. Open /orders,"Only standard_user's orders, newest first, with number, date, status and total",Not Run,,,,
+TC-ORD-002,Orders,Order detail,MJ-14,High,Positive,Stack running; database reset (make reset-db); profile normal; logged in as standard_user / Playground@123,ORD-100002,1. Open the order,"Items, quantities, unit prices, subtotal, shipping, tax, total 149.01, payment and status delivered",Not Run,,,,
+TC-ORD-003,Orders,Cancel a confirmed order,MJ-14,High,Positive,Stack running; database reset (make reset-db); profile normal; logged in as standard_user / Playground@123; place a new card order,New order (confirmed),"1. Open the order
+2. Click Cancel order and confirm",Status cancelled; Cancel button disappears; product stock is restored,Not Run,,,,
+TC-ORD-004,Orders,Cancel a pending (cash on delivery) order,MJ-14,Medium,Positive,Stack running; database reset (make reset-db); profile normal; logged in as standard_user / Playground@123; place a cash-on-delivery order,New pending order,"1. Open the order
+2. Cancel it",Status cancelled,Not Run,,,,
+TC-ORD-005,Orders,Shipped order cannot be cancelled,MJ-14,High,Negative,Stack running; database reset (make reset-db); profile normal; logged in as standard_user / Playground@123,ORD-100016 (shipped),"1. Open the order
+2. Look for Cancel
+3. Try POST /api/v1/orders/{id}/cancel",No Cancel button; API answers 409 ORDER_NOT_CANCELLABLE,Not Run,,,,
+TC-ORD-006,Orders,Processing order cannot be cancelled by the customer,MJ-14,Medium,Negative,Stack running; database reset (make reset-db); profile normal; logged in as olivia_martin,ORD-100013 (processing),"1. Open the order
+2. Try to cancel",Not allowed; 409 ORDER_NOT_CANCELLABLE,Not Run,,,,
+TC-ORD-007,Orders,Another customer's order is hidden,MJ-14,High,Security,Stack running; database reset (make reset-db); profile normal; logged in as standard_user / Playground@123,ORD-100003 (belongs to olivia_martin),1. Open /orders/by-number/ORD-100003 through the API or change the id in the URL,"404 ORDER_NOT_FOUND (not 403), so the order's existence is not revealed",Not Run,,,,
+TC-ORD-008,Orders,Status change creates a notification,MJ-14,Medium,Positive,Stack running; database reset (make reset-db); profile normal; logged in as standard_user / Playground@123; a confirmed order; admin session in a second browser,-,"1. Admin moves the order to processing
+2. Customer opens Notifications",A new order notification is shown and the unread count increases,Not Run,,,,
+TC-ORD-009,Orders,Order list pagination,MJ-14,Low,Positive,Stack running; database reset (make reset-db); profile normal; logged in as standard_user / Playground@123; enough orders for two pages,-,1. Go to page 2,No order appears on both pages,Not Run,,,,
