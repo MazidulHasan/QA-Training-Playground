@@ -9,6 +9,8 @@
 | Merges | **First**, squash-merged into `main` (planned 15 Jan 2027) |
 | Status | **In progress**: branch opened; implementation not started |
 
+> **Illustrated user guide:** [user-guide/wishlist/index.html](user-guide/wishlist/index.html). Open it in a browser. It explains every new screen element with highlighted, numbered pictures (design preview: the feature is not built yet).
+
 ## 1. What this branch delivers
 
 - **Saving products:** a heart on product cards and the product page, a wishlist of up to 50 items, and a live header badge.
