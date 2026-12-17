@@ -1,0 +1,792 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>User Guide · QA Automation Training Playground</title>
+<meta name="description" content="How to install, start and use the QA Automation Training Playground: shop, back office, Behaviour Controller, SQL Practice, API, automation and AI agents.">
+<style>
+  :root {
+    --bg: #f7f8fa;
+    --surface: #ffffff;
+    --surface-2: #f1f3f7;
+    --text: #1c2230;
+    --muted: #5b6475;
+    --border: #e2e6ee;
+    --accent: #4f46e5;
+    --accent-soft: #eef0ff;
+    --accent-text: #3730a3;
+    --ok: #0f7b4f;
+    --ok-soft: #e6f6ef;
+    --warn: #9a5b00;
+    --warn-soft: #fff4e0;
+    --code-bg: #111827;
+    --code-text: #e5e7eb;
+    --shadow: 0 1px 2px rgba(16, 24, 40, .05), 0 4px 16px rgba(16, 24, 40, .06);
+    --radius: 12px;
+    --sidebar: 260px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0d1117;
+      --surface: #151b24;
+      --surface-2: #1b2330;
+      --text: #e6e9ef;
+      --muted: #9aa4b5;
+      --border: #2a3342;
+      --accent: #8b85ff;
+      --accent-soft: #23234a;
+      --accent-text: #c7c4ff;
+      --ok: #4ccf96;
+      --ok-soft: #10291f;
+      --warn: #f0b45a;
+      --warn-soft: #2d2210;
+      --code-bg: #0a0e14;
+      --code-text: #e5e7eb;
+      --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 4px 16px rgba(0, 0, 0, .25);
+    }
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 24px; }
+  body {
+    margin: 0;
+    font: 16px/1.65 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    color: var(--text);
+    background: var(--bg);
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  code, pre, kbd { font-family: ui-monospace, SFMono-Regular, "Cascadia Code", Consolas, Menlo, monospace; }
+  :not(pre) > code {
+    font-size: .88em;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    padding: .1em .4em;
+    border-radius: 6px;
+    overflow-wrap: anywhere;
+  }
+  kbd {
+    font-size: .85em;
+    border: 1px solid var(--border);
+    border-bottom-width: 2px;
+    border-radius: 5px;
+    padding: .05em .4em;
+    background: var(--surface);
+  }
+
+  /* ---------- Layout ---------- */
+  .layout { display: grid; grid-template-columns: var(--sidebar) minmax(0, 1fr); min-height: 100vh; }
+  nav.toc {
+    position: sticky; top: 0; align-self: start;
+    height: 100vh; overflow-y: auto;
+    padding: 28px 18px 28px 24px;
+    border-right: 1px solid var(--border);
+    background: var(--surface);
+  }
+  .brand { display: flex; align-items: center; gap: 10px; margin-bottom: 22px; }
+  .brand-mark {
+    width: 34px; height: 34px; border-radius: 9px; flex: none;
+    display: grid; place-items: center;
+    background: linear-gradient(135deg, #6366f1, #06b6d4);
+    color: #fff; font-weight: 800; font-size: 15px; letter-spacing: -.5px;
+  }
+  .brand-name { font-weight: 700; font-size: 14px; line-height: 1.25; }
+  .brand-name span { display: block; font-weight: 500; color: var(--muted); font-size: 12px; }
+  nav.toc ol { list-style: none; margin: 0; padding: 0; counter-reset: toc; }
+  nav.toc li { counter-increment: toc; }
+  nav.toc a {
+    display: flex; gap: 10px; align-items: baseline;
+    padding: 6px 10px; border-radius: 8px;
+    color: var(--muted); font-size: 14px;
+  }
+  nav.toc a::before {
+    content: counter(toc, decimal-leading-zero);
+    font: 600 11px ui-monospace, Consolas, monospace; color: var(--muted); opacity: .7;
+  }
+  nav.toc a:hover { background: var(--surface-2); color: var(--text); text-decoration: none; }
+  nav.toc a.active { background: var(--accent-soft); color: var(--accent-text); font-weight: 600; }
+  nav.toc a.active::before { color: var(--accent-text); opacity: 1; }
+
+  main { padding: 0 48px 80px; max-width: 1020px; width: 100%; }
+
+  /* ---------- Hero ---------- */
+  .hero {
+    margin: 32px 0 8px;
+    padding: 44px 44px 40px;
+    border-radius: 20px;
+    color: #fff;
+    background:
+      radial-gradient(1200px 300px at 0% 0%, rgba(255,255,255,.18), transparent 60%),
+      linear-gradient(135deg, #4338ca 0%, #6366f1 45%, #0891b2 100%);
+    box-shadow: var(--shadow);
+  }
+  .hero .eyebrow { text-transform: uppercase; letter-spacing: .12em; font-size: 12px; font-weight: 700; opacity: .85; }
+  .hero h1 { margin: 8px 0 12px; font-size: 38px; line-height: 1.15; letter-spacing: -.02em; }
+  .hero p { margin: 0; max-width: 680px; font-size: 17px; opacity: .95; }
+  .hero-cta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+  .hero-cta a {
+    padding: 9px 16px; border-radius: 10px; font-weight: 600; font-size: 14px;
+    background: rgba(255,255,255,.16); color: #fff; border: 1px solid rgba(255,255,255,.3);
+  }
+  .hero-cta a.primary { background: #fff; color: #3730a3; border-color: #fff; }
+  .hero-cta a:hover { text-decoration: none; filter: brightness(1.05); }
+
+  /* ---------- Sections ---------- */
+  section { padding-top: 40px; }
+  h2 {
+    font-size: 26px; letter-spacing: -.01em; margin: 0 0 6px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  h2 .num {
+    font: 700 13px ui-monospace, Consolas, monospace;
+    color: var(--accent-text); background: var(--accent-soft);
+    padding: 3px 8px; border-radius: 7px;
+  }
+  .lead { color: var(--muted); margin: 0 0 20px; font-size: 16.5px; }
+  h3 { font-size: 18px; margin: 28px 0 10px; }
+  p { margin: 0 0 14px; }
+
+  .card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); box-shadow: var(--shadow);
+    padding: 22px 24px;
+  }
+  .grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+  .feature { padding: 18px 18px 16px; }
+  .feature .icon {
+    width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center;
+    background: var(--accent-soft); color: var(--accent-text); margin-bottom: 10px;
+  }
+  .feature .icon svg { width: 20px; height: 20px; }
+  .feature h4 { margin: 0 0 4px; font-size: 15.5px; }
+  .feature p { margin: 0; color: var(--muted); font-size: 14.5px; line-height: 1.55; }
+
+  /* ---------- Steps ---------- */
+  .steps { list-style: none; margin: 0; padding: 0; counter-reset: step; }
+  .steps > li {
+    counter-increment: step; position: relative;
+    padding: 0 0 22px 52px;
+  }
+  .steps > li::before {
+    content: counter(step);
+    position: absolute; left: 0; top: -2px;
+    width: 32px; height: 32px; border-radius: 50%;
+    display: grid; place-items: center;
+    background: var(--accent); color: #fff; font-weight: 700; font-size: 14px;
+  }
+  .steps > li:not(:last-child)::after {
+    content: ""; position: absolute; left: 15px; top: 34px; bottom: 4px;
+    width: 2px; background: var(--border);
+  }
+  .steps > li > strong:first-child { display: block; margin-bottom: 4px; font-size: 16px; }
+  .steps p { color: var(--muted); }
+
+  /* ---------- Tables ---------- */
+  .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow); margin: 0 0 18px; }
+  table { border-collapse: collapse; width: 100%; font-size: 14.5px; }
+  th, td { text-align: left; padding: 11px 16px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { background: var(--surface-2); font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 700; }
+  tr:last-child td { border-bottom: 0; }
+  td code { white-space: nowrap; }
+
+  /* ---------- Code ---------- */
+  .code {
+    position: relative; margin: 0 0 18px;
+    background: var(--code-bg); border-radius: var(--radius);
+    border: 1px solid rgba(255,255,255,.06);
+    box-shadow: var(--shadow);
+  }
+  .code .label {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 8px 14px; font-size: 12px; color: #9aa4b5;
+    border-bottom: 1px solid rgba(255,255,255,.07);
+  }
+  .code pre { margin: 0; padding: 14px 16px; overflow-x: auto; color: var(--code-text); font-size: 13.5px; line-height: 1.6; }
+  .code .c { color: #7d8799; }
+  .copy {
+    font: 600 12px system-ui, sans-serif; cursor: pointer;
+    color: #c9d1d9; background: rgba(255,255,255,.08);
+    border: 1px solid rgba(255,255,255,.12); border-radius: 6px; padding: 3px 9px;
+  }
+  .copy:hover { background: rgba(255,255,255,.16); }
+  .copy.done { color: #4ccf96; border-color: rgba(76,207,150,.5); }
+
+  /* ---------- OS tabs ---------- */
+  .tabs { margin: 0 0 18px; }
+  .tab-buttons { display: flex; gap: 6px; margin-bottom: -1px; }
+  .tab-buttons button {
+    font: 600 13px system-ui, sans-serif; cursor: pointer;
+    padding: 8px 14px; border-radius: 9px 9px 0 0;
+    border: 1px solid var(--border); border-bottom: 0;
+    background: var(--surface-2); color: var(--muted);
+  }
+  .tab-buttons button[aria-selected="true"] { background: var(--code-bg); color: #fff; border-color: var(--code-bg); }
+  .tabs .code { border-top-left-radius: 0; }
+  .tabs [role="tabpanel"][hidden] { display: none; }
+
+  /* ---------- Callouts ---------- */
+  .callout {
+    display: flex; gap: 12px; padding: 14px 16px; border-radius: var(--radius);
+    margin: 0 0 18px; font-size: 15px; border: 1px solid;
+  }
+  .callout svg { flex: none; width: 20px; height: 20px; margin-top: 2px; }
+  .callout p:last-child { margin: 0; }
+  .callout.tip { background: var(--ok-soft); border-color: color-mix(in srgb, var(--ok) 30%, transparent); }
+  .callout.tip svg { color: var(--ok); }
+  .callout.warn { background: var(--warn-soft); border-color: color-mix(in srgb, var(--warn) 30%, transparent); }
+  .callout.warn svg { color: var(--warn); }
+  .callout.info { background: var(--accent-soft); border-color: color-mix(in srgb, var(--accent) 30%, transparent); }
+  .callout.info svg { color: var(--accent); }
+
+  .badge {
+    display: inline-block; font-size: 11.5px; font-weight: 700; letter-spacing: .02em;
+    padding: 2px 8px; border-radius: 999px; background: var(--surface-2); color: var(--muted);
+    border: 1px solid var(--border); white-space: nowrap;
+  }
+  .badge.ok { background: var(--ok-soft); color: var(--ok); border-color: transparent; }
+  .badge.warn { background: var(--warn-soft); color: var(--warn); border-color: transparent; }
+  .badge.accent { background: var(--accent-soft); color: var(--accent-text); border-color: transparent; }
+
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .profile-card h4 { margin: 0 0 4px; display: flex; gap: 8px; align-items: center; }
+  .profile-card p { margin: 0; color: var(--muted); font-size: 14.5px; }
+
+  footer { margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--border); color: var(--muted); font-size: 14px; }
+
+  .menu-toggle { display: none; }
+
+  @media (max-width: 900px) {
+    .layout { grid-template-columns: minmax(0, 1fr); }
+    nav.toc {
+      position: fixed; inset: 0 auto 0 0; width: 280px; z-index: 20;
+      transform: translateX(-100%); transition: transform .2s ease;
+      box-shadow: var(--shadow);
+    }
+    body.menu-open nav.toc { transform: none; }
+    .menu-toggle {
+      display: inline-flex; position: fixed; right: 16px; bottom: 16px; z-index: 30;
+      padding: 10px 16px; border-radius: 999px; border: 0; cursor: pointer;
+      background: var(--accent); color: #fff; font-weight: 700; box-shadow: var(--shadow);
+    }
+    main { padding: 0 18px 80px; }
+    .hero { padding: 30px 24px; }
+    .hero h1 { font-size: 30px; }
+    .two-col { grid-template-columns: 1fr; }
+  }
+
+  @media print {
+    nav.toc, .menu-toggle, .copy, .tab-buttons { display: none !important; }
+    .layout { display: block; }
+    main { padding: 0; max-width: none; }
+    .tabs [role="tabpanel"][hidden] { display: block; }
+    .hero { color: #000; background: none; border: 1px solid #ccc; }
+    .hero-cta { display: none; }
+    section { break-inside: avoid-page; }
+  }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-tip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></symbol>
+  <symbol id="i-warn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></symbol>
+</svg>
+
+<div class="layout">
+  <nav class="toc" aria-label="Contents">
+    <div class="brand">
+      <div class="brand-mark">QA</div>
+      <div class="brand-name">QA Training Playground <span>User Guide</span></div>
+    </div>
+    <ol>
+      <li><a href="#overview">What it is</a></li>
+      <li><a href="#requirements">What you need</a></li>
+      <li><a href="#install">Install and start</a></li>
+      <li><a href="#open">Open the application</a></li>
+      <li><a href="#accounts">Accounts</a></li>
+      <li><a href="#tour">Your first 15 minutes</a></li>
+      <li><a href="#shop">Shop and back office</a></li>
+      <li><a href="#behaviour">Behaviour Controller</a></li>
+      <li><a href="#sql">SQL Practice</a></li>
+      <li><a href="#api">API testing</a></li>
+      <li><a href="#automation">Test automation</a></li>
+      <li><a href="#mcp">AI agents (MCP)</a></li>
+      <li><a href="#commands">Command reference</a></li>
+      <li><a href="#data">Reset, backup, stop</a></li>
+      <li><a href="#troubleshooting">Troubleshooting</a></li>
+      <li><a href="#more">More documentation</a></li>
+    </ol>
+  </nav>
+
+  <main>
+    <header class="hero">
+      <div class="eyebrow">User Guide</div>
+      <h1>QA Automation Training Playground</h1>
+      <p>A realistic online shop built for practising software testing: UI, API and database testing,
+        users with deliberate bugs, switchable slowness and failures, a SQL editor and a connection
+        for AI agents. Everything runs on your own computer with one command.</p>
+      <div class="hero-cta">
+        <a class="primary" href="#install">Get started →</a>
+        <a href="#tour">Take the tour</a>
+        <a href="#commands">Command reference</a>
+      </div>
+    </header>
+
+    <!-- 1 -->
+    <section id="overview">
+      <h2><span class="num">01</span> What it is</h2>
+      <p class="lead">An e-commerce application that behaves like a real one, plus the tools a tester needs to practise on it.</p>
+      <div class="grid">
+        <div class="card feature">
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"/></svg></div>
+          <h4>A real shop</h4>
+          <p>Search, filters, cart, checkout, orders, cancellations, returns and reviews.</p>
+        </div>
+        <div class="card feature">
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg></div>
+          <h4>Back office</h4>
+          <p>Products, inventory, orders, returns, users, reviews, payments and an audit log.</p>
+        </div>
+        <div class="card feature">
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg></div>
+          <h4>Personas</h4>
+          <p>Users that are locked out, slow, error-prone or visually broken, on purpose.</p>
+        </div>
+        <div class="card feature">
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></div>
+          <h4>Behaviour Controller</h4>
+          <p>Make the whole app slow, unstable or full of bugs with one click, and back.</p>
+        </div>
+        <div class="card feature">
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.7-4 3-9 3s-9-1.3-9-3"/><path d="M3 5v14c0 1.7 4 3 9 3s9-1.3 9-3V5"/></svg></div>
+          <h4>SQL Practice</h4>
+          <p>A database editor with 17 exercises, safely limited, on the shop's real data.</p>
+        </div>
+        <div class="card feature">
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg></div>
+          <h4>REST API</h4>
+          <p>111 documented endpoints with Swagger, consistent errors and request ids.</p>
+        </div>
+        <div class="card feature">
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div>
+          <h4>Ready-made tests</h4>
+          <p>91 Playwright tests and a Postman collection to learn from and extend.</p>
+        </div>
+        <div class="card feature">
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a4 4 0 0 1 4 4v1h1a3 3 0 0 1 3 3v2a3 3 0 0 1-3 3h-1v1a4 4 0 0 1-8 0v-1H7a3 3 0 0 1-3-3v-2a3 3 0 0 1 3-3h1V6a4 4 0 0 1 4-4z"/><circle cx="10" cy="11" r="1"/><circle cx="14" cy="11" r="1"/></svg></div>
+          <h4>AI agents</h4>
+          <p>Connect Claude Code or another MCP client to explore the database and API.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2 -->
+    <section id="requirements">
+      <h2><span class="num">02</span> What you need</h2>
+      <p class="lead">Install these once. The application itself runs inside Docker, so you do not install Python, PostgreSQL or a web server.</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Software</th><th>Needed for</th><th>Get it</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Docker</strong> <span class="badge ok">required</span></td><td>Running the application</td><td>Windows / macOS: <a href="https://docs.docker.com/desktop/">Docker Desktop</a>. Linux: Docker Engine with Compose v2 (<a href="DOCKER_SETUP.md">setup notes</a>).</td></tr>
+          <tr><td><strong>Git</strong> <span class="badge ok">required</span></td><td>Downloading the project</td><td><a href="https://git-scm.com/downloads">git-scm.com</a>. On Windows this also installs <strong>Git Bash</strong>, the terminal used in this guide.</td></tr>
+          <tr><td><strong>Node.js 20+</strong> <span class="badge">optional</span></td><td>Running the example Playwright and Postman tests</td><td><a href="https://nodejs.org/">nodejs.org</a> (LTS version)</td></tr>
+          <tr><td><strong>make</strong> <span class="badge">optional</span></td><td>Short commands such as <code>make start</code></td><td>Preinstalled on macOS and most Linux. On Windows you can skip it: every command has a version without <code>make</code>.</td></tr>
+        </tbody>
+      </table></div>
+      <div class="callout info">
+        <svg><use href="#i-info"/></svg>
+        <p><strong>About 4 GB of free RAM and 5 GB of disk</strong> is plenty. On Windows, always use <strong>Git Bash</strong> (not PowerShell or Command Prompt) for the commands in this guide.</p>
+      </div>
+    </section>
+
+    <!-- 3 -->
+    <section id="install">
+      <h2><span class="num">03</span> Install and start</h2>
+      <p class="lead">Three steps. The first start takes a few minutes because Docker builds everything; later starts take about 30 seconds.</p>
+      <ol class="steps">
+        <li>
+          <strong>Start Docker</strong>
+          <p>Open Docker Desktop and wait until it reports that the engine is running. (On Linux the Docker service usually runs already.)</p>
+        </li>
+        <li>
+          <strong>Download the project</strong>
+          <p>Open a terminal (Git Bash on Windows) in the folder where you keep projects:</p>
+          <div class="code"><div class="label"><span>Terminal</span><button class="copy">Copy</button></div>
+<pre>git clone https://github.com/MazidulHasan/QA-Training-Playground.git
+cd QA-Training-Playground</pre></div>
+        </li>
+        <li>
+          <strong>Start the playground</strong>
+          <div class="tabs" data-tabs>
+            <div class="tab-buttons" role="tablist">
+              <button role="tab" aria-selected="true" data-os="make">macOS / Linux (make)</button>
+              <button role="tab" aria-selected="false" data-os="nomake">Windows Git Bash (no make)</button>
+            </div>
+            <div role="tabpanel" data-os="make"><div class="code"><div class="label"><span>Terminal</span><button class="copy">Copy</button></div><pre>make start</pre></div></div>
+            <div role="tabpanel" data-os="nomake" hidden><div class="code"><div class="label"><span>Git Bash</span><button class="copy">Copy</button></div><pre>./scripts/start.sh</pre></div></div>
+          </div>
+          <p>It creates a settings file (<code>.env</code>) with random secrets, builds and starts four services, loads the sample data and finally prints the addresses and logins. When you see <strong>✔ All services are up</strong>, you are ready.</p>
+        </li>
+      </ol>
+      <div class="callout tip">
+        <svg><use href="#i-tip"/></svg>
+        <p>Something went wrong? Run <code>make status</code> (or <code>./scripts/status.sh</code>) and see <a href="#troubleshooting">Troubleshooting</a>.</p>
+      </div>
+    </section>
+
+    <!-- 4 -->
+    <section id="open">
+      <h2><span class="num">04</span> Open the application</h2>
+      <p class="lead">Everything is available only on your own computer (<code>localhost</code>).</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>What</th><th>Address</th></tr></thead>
+        <tbody>
+          <tr><td><strong>The shop</strong></td><td><a href="http://localhost:8080">http://localhost:8080</a></td></tr>
+          <tr><td>Back office (admins)</td><td><a href="http://localhost:8080/admin">http://localhost:8080/admin</a></td></tr>
+          <tr><td>SQL Practice</td><td><a href="http://localhost:8080/sql">http://localhost:8080/sql</a> (log in first)</td></tr>
+          <tr><td>Test Lab</td><td><a href="http://localhost:8080/lab">http://localhost:8080/lab</a></td></tr>
+          <tr><td>API documentation (Swagger)</td><td><a href="http://localhost:8080/docs">http://localhost:8080/docs</a> · <a href="http://localhost:8080/redoc">ReDoc</a></td></tr>
+          <tr><td>REST API base address</td><td><code>http://localhost:8000/api/v1</code> (also <code>http://localhost:8080/api/v1</code>)</td></tr>
+          <tr><td>MCP server for AI agents</td><td><code>http://localhost:8765/mcp</code> (needs a token, see <a href="#mcp">AI agents</a>)</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <!-- 5 -->
+    <section id="accounts">
+      <h2><span class="num">05</span> Accounts</h2>
+      <p class="lead">Ready-made users, each behaving in a known way. The login page lists them: click one to fill in the form.</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Username</th><th>Password</th><th>What happens</th></tr></thead>
+        <tbody>
+          <tr><td><code>standard_user</code></td><td><code>Playground@123</code></td><td>Everything works normally. Start here.</td></tr>
+          <tr><td><code>locked_out_user</code></td><td><code>Playground@123</code></td><td>Cannot log in: the account is locked.</td></tr>
+          <tr><td><code>problem_user</code></td><td><code>Playground@123</code></td><td>Sorting is ignored, quantity changes are lost, every product has the same image, cards open the wrong product.</td></tr>
+          <tr><td><code>performance_glitch_user</code></td><td><code>Playground@123</code></td><td>Login, product pages and checkout take 3 seconds longer.</td></tr>
+          <tr><td><code>error_user</code></td><td><code>Playground@123</code></td><td>Removing a cart item and saving an address fail; card payment fails.</td></tr>
+          <tr><td><code>visual_user</code></td><td><code>Playground@123</code></td><td>Visual glitches: logo, prices, buttons and the cart badge look wrong.</td></tr>
+          <tr><td><code>admin_user</code></td><td><code>Admin@123</code></td><td>Full access to the back office and the Behaviour Controller.</td></tr>
+          <tr><td><code>support_user</code></td><td><code>Admin@123</code></td><td>Limited back-office access (support role).</td></tr>
+        </tbody>
+      </table></div>
+      <p>You can also register your own account at <a href="http://localhost:8080/register">/register</a>. Eight regular customers such as <code>olivia_martin</code> come with order history.</p>
+      <div class="callout info">
+        <svg><use href="#i-info"/></svg>
+        <p>These are the default training passwords from <code>.env</code> (<code>DEMO_USER_PASSWORD</code>, <code>ADMIN_PASSWORD</code>). A hosted server uses different, secret passwords: ask your instructor.</p>
+      </div>
+      <h3>Test payment cards</h3>
+      <p>Any future expiry date and any 3-digit CVC.</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Card number</th><th>Result</th></tr></thead>
+        <tbody>
+          <tr><td><code>4242 4242 4242 4242</code></td><td><span class="badge ok">Approved</span></td></tr>
+          <tr><td><code>4000 0000 0000 0002</code></td><td><span class="badge warn">Declined</span></td></tr>
+          <tr><td><code>4000 0000 0000 9995</code></td><td><span class="badge warn">Declined</span> insufficient funds</td></tr>
+          <tr><td><code>4000 0000 0000 0069</code></td><td><span class="badge warn">Declined</span> expired card</td></tr>
+          <tr><td><code>4000 0000 0000 0127</code></td><td><span class="badge warn">Declined</span> incorrect CVC</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <!-- 6 -->
+    <section id="tour">
+      <h2><span class="num">06</span> Your first 15 minutes</h2>
+      <p class="lead">A guided tour that touches every part of the playground.</p>
+      <ol class="steps">
+        <li><strong>Buy something</strong>
+          <p>Log in as <code>standard_user</code>. Search for a product, filter by category or price, add two items to the cart and check out with card <code>4242 4242 4242 4242</code>. You get an order number such as <code>ORD-100025</code>.</p></li>
+        <li><strong>Try a failure</strong>
+          <p>Check out again with <code>4000 0000 0000 0002</code>. The payment is declined and your cart is kept.</p></li>
+        <li><strong>Manage your order</strong>
+          <p>Open <em>My orders</em>, open the order and cancel it. The stock goes back up.</p></li>
+        <li><strong>Meet a difficult user</strong>
+          <p>Log out and log in as <code>problem_user</code>. Sort by price: nothing changes. That is a bug to report, exactly as a tester would.</p></li>
+        <li><strong>Look behind the counter</strong>
+          <p>Log in as <code>admin_user</code> and open <a href="http://localhost:8080/admin">/admin</a>. Find your order, change its status, look at inventory and search the audit log.</p></li>
+        <li><strong>Break the application</strong>
+          <p>In <strong>Admin › Behaviour</strong>, choose the <strong>slow</strong> profile and use the shop: every page takes longer. Choose <strong>normal</strong> to undo it.</p></li>
+        <li><strong>Check the database</strong>
+          <p>Open <strong>SQL Practice</strong> in the header and run <code>SELECT order_number, status, grand_total FROM orders ORDER BY id DESC LIMIT 5;</code>. Your order is there.</p></li>
+        <li><strong>Call the API</strong>
+          <p>Open <a href="http://localhost:8080/docs">Swagger</a>, try <code>GET /api/v1/products</code>, then log in with <strong>Authorize</strong> and read your own orders.</p></li>
+      </ol>
+      <div class="callout tip">
+        <svg><use href="#i-tip"/></svg>
+        <p>Made a mess? <code>make reset-db</code> (or <code>./scripts/reset-db.sh</code>) puts every piece of data back to how it started, in about two seconds.</p>
+      </div>
+    </section>
+
+    <!-- 7 -->
+    <section id="shop">
+      <h2><span class="num">07</span> Shop and back office</h2>
+      <p class="lead">What you can test in the application itself.</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Area</th><th>What to try</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Catalogue</strong></td><td>Search, category tree, brand / price / rating / stock filters, 7 sort orders, pagination. Filters are kept in the address bar, so a reload keeps them.</td></tr>
+          <tr><td><strong>Cart</strong></td><td>Totals calculated by the server, at most 10 of each item, stock limits, warnings for unavailable items.</td></tr>
+          <tr><td><strong>Checkout</strong></td><td>Saved or one-off address; card, PayPal or cash on delivery. Free shipping from $50, otherwise $5.99; tax 8%.</td></tr>
+          <tr><td><strong>Orders</strong></td><td>History, details, cancellation (restores stock and refunds), 30-day returns, reviews for bought products.</td></tr>
+          <tr><td><strong>Back office</strong></td><td>Dashboard, product create / edit / delete, inventory (two admins editing the same item get a conflict), order status workflow, returns, locking users, review moderation, payments, audit log, settings.</td></tr>
+          <tr><td><strong>Test Lab</strong> <code>/lab</code></td><td>Changing ids, late and disappearing elements, shuffled lists, buttons that enable later, live data. Add <code>?seed=42</code> to the address for the same result every time.</td></tr>
+        </tbody>
+      </table></div>
+      <div class="callout info">
+        <svg><use href="#i-info"/></svg>
+        <p>Every button and field has a stable <code>data-testid</code> attribute, made for automation tools such as Playwright and Selenium.</p>
+      </div>
+    </section>
+
+    <!-- 8 -->
+    <section id="behaviour">
+      <h2><span class="num">08</span> Behaviour Controller</h2>
+      <p class="lead">Change how the whole application behaves, without changing any code. Open <strong>Admin › Behaviour</strong> as <code>admin_user</code>, or use the terminal commands below. Changes apply within a second, for everyone.</p>
+      <div class="two-col">
+        <div class="card profile-card"><h4>normal <span class="badge ok">default</span></h4><p>No simulation. Personas keep their behaviours.</p></div>
+        <div class="card profile-card"><h4>slow</h4><p>Every API response is delayed. Practise waits and timeouts.</p></div>
+        <div class="card profile-card"><h4>unstable</h4><p>Some requests fail with errors or time out. Practise retries and flaky-test analysis.</p></div>
+        <div class="card profile-card"><h4>broken <span class="badge warn">10 bugs</span></h4><p>Ten intentional defects at once, such as wrong tax or prices without cents. Can you find them all?</p></div>
+        <div class="card profile-card"><h4>clean <span class="badge accent">for automation</span></h4><p>No simulation and personas behave like <code>standard_user</code>: fully predictable.</p></div>
+        <div class="card profile-card"><h4>Fine control</h4><p>Delay or fail a single endpoint, choose failure rates, use a seed so failures repeat in the same order.</p></div>
+      </div>
+      <p style="margin-top:18px">Every affected response carries an <code>X-Simulated-Behaviour</code> header, so your tests can tell a simulated problem from a real one. Full list of defects: <a href="USER_PERSONAS.md">USER_PERSONAS.md</a>.</p>
+    </section>
+
+    <!-- 9 -->
+    <section id="sql">
+      <h2><span class="num">09</span> SQL Practice</h2>
+      <p class="lead">A database editor on the shop's real data. Log in and click <strong>SQL Practice</strong> in the header.</p>
+      <ul>
+        <li>Write queries with highlighting; run with <kbd>Ctrl</kbd>+<kbd>Enter</kbd> (<kbd>⌘</kbd>+<kbd>Enter</kbd> on Mac).</li>
+        <li>Browse tables, columns and relationships on the left; see timings, errors and your history.</li>
+        <li>17 exercises from <code>SELECT</code> to <code>DELETE</code> are checked automatically.</li>
+        <li><code>INSERT</code>, <code>UPDATE</code> and <code>DELETE</code> are allowed; tick <strong>Dry run</strong> to undo them automatically. Dangerous commands (dropping tables, reading passwords) are blocked.</li>
+      </ul>
+      <div class="code"><div class="label"><span>Example: revenue per category</span><button class="copy">Copy</button></div>
+<pre>SELECT c.name, SUM(oi.line_total) AS revenue
+FROM order_items oi
+JOIN product_categories pc ON pc.product_id = oi.product_id
+JOIN categories c ON c.id = pc.category_id
+GROUP BY c.name
+ORDER BY revenue DESC;</pre></div>
+      <p>Then check the result in the shop or the API: that is how testers verify data end to end. Tables are described in <a href="DATABASE_SCHEMA.md">DATABASE_SCHEMA.md</a>.</p>
+    </section>
+
+    <!-- 10 -->
+    <section id="api">
+      <h2><span class="num">10</span> API testing</h2>
+      <p class="lead">Every feature has a REST endpoint. Use Swagger, Postman, curl or any HTTP library.</p>
+      <ol class="steps">
+        <li><strong>Explore</strong><p>Open <a href="http://localhost:8080/docs">http://localhost:8080/docs</a>. Endpoints are grouped by area and can be tried in the browser.</p></li>
+        <li><strong>Log in</strong><p>Click <strong>Authorize</strong> and enter a username and password, or call the login endpoint yourself:</p>
+          <div class="code"><div class="label"><span>Terminal</span><button class="copy">Copy</button></div>
+<pre>curl -s -X POST http://localhost:8000/api/v1/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"username":"standard_user","password":"Playground@123"}'</pre></div>
+        </li>
+        <li><strong>Use the token</strong><p>Send it as <code>Authorization: Bearer &lt;access_token&gt;</code>. Every response has an <code>X-Request-ID</code>, and every error has the same shape: <code>code</code>, <code>message</code>, <code>details</code>, <code>request_id</code>.</p></li>
+      </ol>
+      <p>More examples and every error code: <a href="API_DOCUMENTATION.md">API_DOCUMENTATION.md</a>.</p>
+    </section>
+
+    <!-- 11 -->
+    <section id="automation">
+      <h2><span class="num">11</span> Test automation</h2>
+      <p class="lead">Working example suites to run, read and copy. They need Node.js 20 or newer.</p>
+      <h3>Install once</h3>
+      <div class="tabs" data-tabs>
+        <div class="tab-buttons" role="tablist">
+          <button role="tab" aria-selected="true" data-os="make">macOS / Linux (make)</button>
+          <button role="tab" aria-selected="false" data-os="nomake">Windows Git Bash (no make)</button>
+        </div>
+        <div role="tabpanel" data-os="make"><div class="code"><div class="label"><span>Terminal</span><button class="copy">Copy</button></div><pre>make automation-install</pre></div></div>
+        <div role="tabpanel" data-os="nomake" hidden><div class="code"><div class="label"><span>Git Bash</span><button class="copy">Copy</button></div><pre>cd automation
+npm ci
+npx playwright install chromium</pre></div></div>
+      </div>
+      <h3>Run</h3>
+      <div class="table-wrap"><table>
+        <thead><tr><th>What</th><th>With make</th><th>Without make (inside <code>automation/</code>)</th></tr></thead>
+        <tbody>
+          <tr><td>All 91 Playwright tests (~40 s)</td><td><code>make test-e2e</code></td><td><code>npx playwright test</code></td></tr>
+          <tr><td>API and database tests only</td><td><code>make test-api</code></td><td><code>npx playwright test --project=api</code></td></tr>
+          <tr><td>Browser tests only</td><td><code>make test-ui</code></td><td><code>npx playwright test --project=ui</code></td></tr>
+          <tr><td>Watch the browser</td><td colspan="2"><code>npx playwright test --project=ui --headed</code></td></tr>
+          <tr><td>Open the HTML report</td><td colspan="2"><code>npx playwright show-report</code></td></tr>
+          <tr><td>Postman collection (Newman)</td><td><code>make test-postman</code></td><td><code>npm run postman</code></td></tr>
+        </tbody>
+      </table></div>
+      <div class="callout warn">
+        <svg><use href="#i-warn"/></svg>
+        <p>A test run <strong>resets the database</strong> first, so every run starts from the same data. To keep your own data, run <code>RESET_DB=false npx playwright test</code>.</p>
+      </div>
+      <p>To use Postman itself, import <code>automation/postman/qa-playground.postman_collection.json</code> and <code>automation/postman/local.postman_environment.json</code>. Exercises and ideas for your own tests: <a href="QA_TRAINING_SCENARIOS.md">QA_TRAINING_SCENARIOS.md</a> and <a href="../automation/README.md">automation/README.md</a>.</p>
+    </section>
+
+    <!-- 12 -->
+    <section id="mcp">
+      <h2><span class="num">12</span> AI agents (MCP)</h2>
+      <p class="lead">Let an AI assistant such as Claude Code look at the database schema, run read-only SQL and list the API endpoints.</p>
+      <ol class="steps">
+        <li><strong>Get your token and command</strong>
+          <div class="tabs" data-tabs>
+            <div class="tab-buttons" role="tablist">
+              <button role="tab" aria-selected="true" data-os="make">macOS / Linux (make)</button>
+              <button role="tab" aria-selected="false" data-os="nomake">Windows Git Bash (no make)</button>
+            </div>
+            <div role="tabpanel" data-os="make"><div class="code"><div class="label"><span>Terminal</span><button class="copy">Copy</button></div><pre>make mcp-info</pre></div></div>
+            <div role="tabpanel" data-os="nomake" hidden><div class="code"><div class="label"><span>Git Bash</span><button class="copy">Copy</button></div><pre>bash ./scripts/mcp-info.sh</pre></div></div>
+          </div>
+        </li>
+        <li><strong>Connect</strong><p>Paste the printed <code>claude mcp add …</code> command, or use the examples for Claude Desktop, VS Code and Cursor in <a href="MCP_SETUP.md">MCP_SETUP.md</a>.</p></li>
+        <li><strong>Ask</strong><p>For example: <em>“Look at the orders schema and suggest five database checks for the checkout.”</em></p></li>
+      </ol>
+      <div class="callout info">
+        <svg><use href="#i-info"/></svg>
+        <p>There are two tokens. The <strong>read</strong> token can only look. The <strong>admin</strong> token can also switch behaviour modes and reset the database: keep it to yourself.</p>
+      </div>
+    </section>
+
+    <!-- 13 -->
+    <section id="commands">
+      <h2><span class="num">13</span> Command reference</h2>
+      <p class="lead">Run these in the project folder. Without <code>make</code>, first create this shortcut (it lasts until you close the terminal):</p>
+      <div class="code"><div class="label"><span>Git Bash: shortcut for the management commands</span><button class="copy">Copy</button></div>
+<pre>alias qa='docker compose exec -T backend python -m app.cli'</pre></div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>What</th><th>With make</th><th>Without make</th></tr></thead>
+        <tbody>
+          <tr><td>Start</td><td><code>make start</code></td><td><code>./scripts/start.sh</code></td></tr>
+          <tr><td>Status and health checks</td><td><code>make status</code></td><td><code>./scripts/status.sh</code></td></tr>
+          <tr><td>Follow the logs</td><td><code>make logs SERVICE=backend</code></td><td><code>docker compose logs -f backend</code></td></tr>
+          <tr><td>Stop (data is kept)</td><td><code>make stop</code></td><td><code>docker compose down</code></td></tr>
+          <tr><td>Show the behaviour mode</td><td><code>make behaviour</code></td><td><code>qa behaviour</code></td></tr>
+          <tr><td>Profile: slow / unstable / broken / clean</td><td><code>make profile-slow</code> …</td><td><code>qa profile slow</code> …</td></tr>
+          <tr><td>Back to normal</td><td><code>make profile-normal</code></td><td><code>qa profile normal</code></td></tr>
+          <tr><td>Delay every response by 2 s</td><td><code>make slow-on DELAY=2000</code></td><td><code>qa slow on --delay 2000</code></td></tr>
+          <tr><td>Fail 20% of requests</td><td><code>make chaos-on FAILURE_RATE=20</code></td><td><code>qa chaos on --failure-rate 20</code></td></tr>
+          <tr><td>Turn persona behaviours off</td><td><code>make personas-off</code></td><td><code>qa personas off</code></td></tr>
+          <tr><td>SQL Practice on / off</td><td><code>make sql-on</code> / <code>make sql-off</code></td><td><code>qa feature sql-practice on</code> / <code>off</code></td></tr>
+          <tr><td>List all settings</td><td><code>make settings</code></td><td><code>qa settings</code></td></tr>
+          <tr><td>All commands</td><td><code>make help</code></td><td><code>qa --help</code></td></tr>
+        </tbody>
+      </table></div>
+      <p>Every option is explained in <a href="CLI_COMMANDS.md">CLI_COMMANDS.md</a>.</p>
+    </section>
+
+    <!-- 14 -->
+    <section id="data">
+      <h2><span class="num">14</span> Reset, backup, stop</h2>
+      <div class="table-wrap"><table>
+        <thead><tr><th>What</th><th>With make</th><th>Without make</th></tr></thead>
+        <tbody>
+          <tr><td>Back to the original sample data</td><td><code>make reset-db</code></td><td><code>./scripts/reset-db.sh</code></td></tr>
+          <tr><td>Save a snapshot of your data</td><td><code>make backup</code></td><td><code>bash ./scripts/backup-db.sh</code></td></tr>
+          <tr><td>Go back to a snapshot</td><td><code>make restore FILE=backups/&lt;file&gt;.dump</code></td><td><code>bash ./scripts/restore-db.sh backups/&lt;file&gt;.dump</code></td></tr>
+          <tr><td>Stop, keep the data</td><td><code>make stop</code></td><td><code>docker compose down</code></td></tr>
+          <tr><td>Delete everything and start fresh</td><td><code>make clean</code> then <code>make start</code></td><td><code>docker compose down -v</code> then <code>./scripts/start.sh</code></td></tr>
+        </tbody>
+      </table></div>
+      <div class="callout warn">
+        <svg><use href="#i-warn"/></svg>
+        <p><strong>Reset</strong> and <strong>clean</strong> delete every change you made (orders, users, SQL edits). Take a <strong>backup</strong> first if you want to keep them.</p>
+      </div>
+    </section>
+
+    <!-- 15 -->
+    <section id="troubleshooting">
+      <h2><span class="num">15</span> Troubleshooting</h2>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Problem</th><th>Solution</th></tr></thead>
+        <tbody>
+          <tr><td><code>Cannot talk to the Docker daemon</code></td><td>Start Docker Desktop and wait until it is running. On Linux: <code>sudo systemctl start docker</code>.</td></tr>
+          <tr><td><code>port is already allocated</code></td><td>Another program uses port 8080, 8000 or 8765. Change <code>FRONTEND_PORT</code>, <code>BACKEND_PORT</code> or <code>MCP_PORT</code> in <code>.env</code> and start again.</td></tr>
+          <tr><td><code>/bin/bash^M: bad interpreter</code> (Windows)</td><td>Line-ending problem. See the Windows section of <a href="DOCKER_SETUP.md#windows">DOCKER_SETUP.md</a>.</td></tr>
+          <tr><td><code>make: command not found</code></td><td>Use the “without make” column of each table, or install make (Windows: <code>winget install ezwinports.make</code>).</td></tr>
+          <tr><td>A service stays “unhealthy”</td><td>Look at its log: <code>docker compose logs backend</code>. If it says <em>password authentication failed</em>, run a clean start (section 14).</td></tr>
+          <tr><td>The page loads but nothing works</td><td>Run the status command; check the “Proxy → API” line.</td></tr>
+          <tr><td>The shop is suddenly slow or shows errors</td><td>A behaviour mode is probably on: <code>make profile-normal</code> (or <code>qa profile normal</code>).</td></tr>
+          <tr><td>SQL Practice is missing from the header</td><td>It is switched off: <code>make sql-on</code> (or <code>qa feature sql-practice on</code>).</td></tr>
+          <tr><td>Login page shows no demo accounts</td><td><code>SHOW_DEMO_CREDENTIALS=false</code> in <code>.env</code>; the passwords are still the ones in that file.</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <!-- 16 -->
+    <section id="more">
+      <h2><span class="num">16</span> More documentation</h2>
+      <div class="grid">
+        <a class="card feature" href="../README.md"><h4>README</h4><p>Project overview</p></a>
+        <a class="card feature" href="QA_TRAINING_SCENARIOS.md"><h4>Training scenarios</h4><p>What to test, with examples and exercises</p></a>
+        <a class="card feature" href="USER_PERSONAS.md"><h4>Personas and defects</h4><p>Every deliberate behaviour</p></a>
+        <a class="card feature" href="API_DOCUMENTATION.md"><h4>API documentation</h4><p>Conventions, examples, error codes</p></a>
+        <a class="card feature" href="DATABASE_SCHEMA.md"><h4>Database schema</h4><p>Tables, roles and example queries</p></a>
+        <a class="card feature" href="MCP_SETUP.md"><h4>MCP setup</h4><p>AI agents in detail</p></a>
+        <a class="card feature" href="DOCKER_SETUP.md"><h4>Docker setup</h4><p>Installation and configuration</p></a>
+        <a class="card feature" href="DEPLOYMENT.md"><h4>Deployment</h4><p>Host it for a class on a VPS</p></a>
+      </div>
+      <footer>QA Automation Training Playground · User Guide. Open this file in any browser; it needs no internet connection.</footer>
+    </section>
+  </main>
+</div>
+
+<button class="menu-toggle" type="button" aria-label="Open contents">☰ Contents</button>
+
+<script>
+  // Copy buttons
+  document.querySelectorAll('.copy').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var pre = btn.closest('.code').querySelector('pre');
+      var done = function () {
+        btn.textContent = 'Copied'; btn.classList.add('done');
+        setTimeout(function () { btn.textContent = 'Copy'; btn.classList.remove('done'); }, 1500);
+      };
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(pre.innerText).then(done);
+      } else {
+        var range = document.createRange(); range.selectNodeContents(pre);
+        var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(range);
+        try { document.execCommand('copy'); done(); } finally { sel.removeAllRanges(); }
+      }
+    });
+  });
+
+  // OS tabs: the choice applies to every tab group and is remembered.
+  function chooseOs(os) {
+    document.querySelectorAll('[data-tabs]').forEach(function (group) {
+      group.querySelectorAll('[role="tab"]').forEach(function (b) { b.setAttribute('aria-selected', String(b.dataset.os === os)); });
+      group.querySelectorAll('[role="tabpanel"]').forEach(function (p) { p.hidden = p.dataset.os !== os; });
+    });
+    try { localStorage.setItem('qa-guide-os', os); } catch (e) {}
+  }
+  document.querySelectorAll('[data-tabs] [role="tab"]').forEach(function (b) {
+    b.addEventListener('click', function () { chooseOs(b.dataset.os); });
+  });
+  var saved = null;
+  try { saved = localStorage.getItem('qa-guide-os'); } catch (e) {}
+  chooseOs(saved || (/Win/.test(navigator.platform) ? 'nomake' : 'make'));
+
+  // Highlight the current section in the contents.
+  var links = Array.prototype.slice.call(document.querySelectorAll('nav.toc a'));
+  var byId = {};
+  links.forEach(function (a) { byId[a.getAttribute('href').slice(1)] = a; });
+  var observer = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (e.isIntersecting) {
+        links.forEach(function (a) { a.classList.remove('active'); });
+        if (byId[e.target.id]) byId[e.target.id].classList.add('active');
+      }
+    });
+  }, { rootMargin: '-20% 0px -70% 0px' });
+  document.querySelectorAll('main section[id]').forEach(function (s) { observer.observe(s); });
+
+  // Mobile menu
+  var toggle = document.querySelector('.menu-toggle');
+  toggle.addEventListener('click', function () { document.body.classList.toggle('menu-open'); });
+  links.forEach(function (a) { a.addEventListener('click', function () { document.body.classList.remove('menu-open'); }); });
+</script>
+</body>
+</html>

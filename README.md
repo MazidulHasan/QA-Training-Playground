@@ -16,6 +16,9 @@ slowness and failures, a SQL practice IDE, and an MCP server for AI agents.
 
 ## Quick start
 
+New here? Open the **[user guide](docs/USER_GUIDE.html)** in your browser for a step-by-step
+walkthrough.
+
 **Prerequisites:** Docker Engine with Compose v2, and `make`. See
 [docs/DOCKER_SETUP.md](docs/DOCKER_SETUP.md) to install Docker on Ubuntu, or for
 [Windows notes](docs/DOCKER_SETUP.md#windows) (Docker Desktop, Git Bash, no `make` needed).
@@ -207,6 +210,9 @@ ProjectBuilder/   The original project brief
 
 ## Documentation
 
+* **[User guide](docs/USER_GUIDE.html)**: start here. A step-by-step guide for everyone, from
+  installation to a 15-minute tour, testing, automation and troubleshooting. Open the file in a
+  browser; it works offline.
 * [Architecture and design decisions](docs/ARCHITECTURE.md)
 * [API reference and conventions](docs/API_DOCUMENTATION.md)
 * [Database schema](docs/DATABASE_SCHEMA.md)
