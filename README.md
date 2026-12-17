@@ -217,6 +217,8 @@ ProjectBuilder/   The original project brief
 * [API reference and conventions](docs/API_DOCUMENTATION.md)
 * [Database schema](docs/DATABASE_SCHEMA.md)
 * [Docker setup and troubleshooting](docs/DOCKER_SETUP.md)
+* [Running several branches side by side](docs/PARALLEL_ENVIRONMENTS.md) (main on :8080, feature branches on :8081, :8082, …)
+* [Release R1.1.0 documents](docs/releases/R1.1.0/00-README.md): BRD, FRS, technical design, test plan, RTM, release plan
 * [Deployment to a VPS (Hostinger), backups and operations](docs/DEPLOYMENT.md)
 * [CLI commands](docs/CLI_COMMANDS.md)
 * [User personas, behaviour modes and defects](docs/USER_PERSONAS.md)

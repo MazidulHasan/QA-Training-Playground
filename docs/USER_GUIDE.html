@@ -316,6 +316,7 @@
       <li><a href="#mcp">AI agents (MCP)</a></li>
       <li><a href="#commands">Command reference</a></li>
       <li><a href="#data">Reset, backup, stop</a></li>
+      <li><a href="#branches">Run branches side by side</a></li>
       <li><a href="#troubleshooting">Troubleshooting</a></li>
       <li><a href="#more">More documentation</a></li>
     </ol>
@@ -697,8 +698,58 @@ npx playwright install chromium</pre></div></div>
     </section>
 
     <!-- 15 -->
+    <section id="branches">
+      <h2><span class="num">15</span> Run branches side by side</h2>
+      <p class="lead">Run the current version and feature branches at the same time, each on its own localhost ports with its own database. This is useful for comparing builds or testing a feature without touching your main environment.</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Environment</th><th>Branch</th><th>Folder</th><th>Storefront</th><th>Swagger</th><th>MCP</th></tr></thead>
+        <tbody>
+          <tr><td>BASE</td><td><code>main</code></td><td><code>QA-Training-Playground</code></td><td><code>http://localhost:8080</code></td><td><code>:8000/docs</code></td><td><code>:8765/mcp</code></td></tr>
+          <tr><td>PROMO</td><td><code>feature/R1.1-promotions</code></td><td><code>QA-Training-Playground-promotions</code></td><td><code>http://localhost:8081</code></td><td><code>:8001/docs</code></td><td><code>:8766/mcp</code></td></tr>
+          <tr><td>WISH</td><td><code>feature/R1.1-wishlist</code></td><td><code>QA-Training-Playground-wishlist</code></td><td><code>http://localhost:8082</code></td><td><code>:8002/docs</code></td><td><code>:8767/mcp</code></td></tr>
+        </tbody>
+      </table></div>
+      <ol class="steps">
+        <li>
+          <strong>Get the branch</strong>
+          <p>In the main project folder:</p>
+          <div class="code"><div class="label"><span>Terminal</span><button class="copy">Copy</button></div>
+<pre>git pull
+git fetch origin
+git branch --track feature/R1.1-promotions origin/feature/R1.1-promotions</pre></div>
+        </li>
+        <li>
+          <strong>Create its folder and settings</strong>
+          <p>Give the environment a name, a port offset (1 = ports 8081/8001/8766, 2 = 8082/8002/8767, and so on) and the branch:</p>
+          <div class="tabs" data-tabs>
+            <div class="tab-buttons" role="tablist">
+              <button role="tab" aria-selected="true" data-os="make">macOS / Linux (make)</button>
+              <button role="tab" aria-selected="false" data-os="nomake">Windows Git Bash (no make)</button>
+            </div>
+            <div role="tabpanel" data-os="make"><div class="code"><div class="label"><span>Terminal</span><button class="copy">Copy</button></div><pre>make worktree NAME=promotions OFFSET=1 BRANCH=feature/R1.1-promotions</pre></div></div>
+            <div role="tabpanel" data-os="nomake" hidden><div class="code"><div class="label"><span>Git Bash</span><button class="copy">Copy</button></div><pre>./scripts/worktree-env.sh promotions 1 feature/R1.1-promotions</pre></div></div>
+          </div>
+          <p>This creates the folder <code>../QA-Training-Playground-promotions</code> on that branch, with its own <code>.env</code>, fresh secrets, its own ports and its own Docker project name.</p>
+        </li>
+        <li>
+          <strong>Start it</strong>
+          <div class="code"><div class="label"><span>Terminal</span><button class="copy">Copy</button></div>
+<pre>cd ../QA-Training-Playground-promotions
+./scripts/start.sh</pre></div>
+          <p>Open <code>http://localhost:8081</code>. The logins are the same as in the main environment. Each environment has its own MCP tokens: run <code>bash ./scripts/mcp-info.sh</code> in its folder.</p>
+        </li>
+      </ol>
+      <p>To run the automation against a branch, set <code>BASE_URL</code>, for example <code>BASE_URL=http://localhost:8081 npx playwright test</code> in <code>automation/</code>.</p>
+      <div class="callout warn">
+        <svg><use href="#i-warn"/></svg>
+        <p>Every command (start, stop, reset, settings) affects only the environment of the <strong>folder you are in</strong>. Check with <code>pwd</code> before a reset. Each extra environment needs about 4–5 GB of disk and 0.7 GB of RAM, so stop the ones you are not using (<code>docker compose down</code>).</p>
+      </div>
+      <p>Full guide, including removal and troubleshooting: <a href="PARALLEL_ENVIRONMENTS.md">PARALLEL_ENVIRONMENTS.md</a>. What each branch contains: <a href="releases/R1.1.0/00-README.md">Release R1.1.0 documents</a>.</p>
+    </section>
+
+    <!-- 16 -->
     <section id="troubleshooting">
-      <h2><span class="num">15</span> Troubleshooting</h2>
+      <h2><span class="num">16</span> Troubleshooting</h2>
       <div class="table-wrap"><table>
         <thead><tr><th>Problem</th><th>Solution</th></tr></thead>
         <tbody>
@@ -708,6 +759,7 @@ npx playwright install chromium</pre></div></div>
           <tr><td><code>make: command not found</code></td><td>Use the “without make” column of each table, or install make (Windows: <code>winget install ezwinports.make</code>).</td></tr>
           <tr><td>A service stays “unhealthy”</td><td>Look at its log: <code>docker compose logs backend</code>. If it says <em>password authentication failed</em>, run a clean start (section 14).</td></tr>
           <tr><td>The page loads but nothing works</td><td>Run the status command; check the “Proxy → API” line.</td></tr>
+          <tr><td>A second environment shows CORS errors or a port clash</td><td>Re-run <code>worktree-env.sh</code> for it (another offset if the port is taken), then start it again. See <a href="#branches">section 15</a>.</td></tr>
           <tr><td>The shop is suddenly slow or shows errors</td><td>A behaviour mode is probably on: <code>make profile-normal</code> (or <code>qa profile normal</code>).</td></tr>
           <tr><td>SQL Practice is missing from the header</td><td>It is switched off: <code>make sql-on</code> (or <code>qa feature sql-practice on</code>).</td></tr>
           <tr><td>Login page shows no demo accounts</td><td><code>SHOW_DEMO_CREDENTIALS=false</code> in <code>.env</code>; the passwords are still the ones in that file.</td></tr>
@@ -715,9 +767,9 @@ npx playwright install chromium</pre></div></div>
       </table></div>
     </section>
 
-    <!-- 16 -->
+    <!-- 17 -->
     <section id="more">
-      <h2><span class="num">16</span> More documentation</h2>
+      <h2><span class="num">17</span> More documentation</h2>
       <div class="grid">
         <a class="card feature" href="../README.md"><h4>README</h4><p>Project overview</p></a>
         <a class="card feature" href="QA_TRAINING_SCENARIOS.md"><h4>Training scenarios</h4><p>What to test, with examples and exercises</p></a>
@@ -727,6 +779,8 @@ npx playwright install chromium</pre></div></div>
         <a class="card feature" href="MCP_SETUP.md"><h4>MCP setup</h4><p>AI agents in detail</p></a>
         <a class="card feature" href="DOCKER_SETUP.md"><h4>Docker setup</h4><p>Installation and configuration</p></a>
         <a class="card feature" href="DEPLOYMENT.md"><h4>Deployment</h4><p>Host it for a class on a VPS</p></a>
+        <a class="card feature" href="PARALLEL_ENVIRONMENTS.md"><h4>Branches side by side</h4><p>Run main and feature branches together</p></a>
+        <a class="card feature" href="releases/R1.1.0/00-README.md"><h4>Release R1.1.0</h4><p>BRD, FRS, design, test and release plan</p></a>
       </div>
       <footer>QA Automation Training Playground · User Guide. Open this file in any browser; it needs no internet connection.</footer>
     </section>

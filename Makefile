@@ -17,6 +17,9 @@ ENDPOINT ?=
 RATE ?=
 DEFECTS ?=
 PROFILE ?=
+NAME ?=
+OFFSET ?=
+BRANCH ?=
 FILE ?=
 
 # Runs a backend management command in the running backend container.
@@ -26,7 +29,7 @@ BACKEND_CLI := $(COMPOSE) exec -T backend python -m app.cli
 	sql-on sql-off settings setting behaviour profile profile-normal profile-slow profile-unstable \
 	profile-broken profile-clean slow-on slow-off api-slow chaos-on chaos-off api-fail broken-on broken-off \
 	personas-on personas-off test-mcp test-all mcp-info mcp-logs automation-install test-e2e test-api test-ui \
-	test-postman fixtures fixtures-check backup restore env-prod deploy
+	test-postman fixtures fixtures-check backup restore env-prod deploy worktree
 
 help: ## Show this help
 	@printf "\nQA Automation Training Playground\n\nUsage: make <command> [PARAM=value]\n\n"
@@ -63,6 +66,10 @@ backup: ## Dump the database to backups/ (keeps the newest BACKUP_KEEP dumps)
 
 restore: ## Replace the database with a dump: make restore FILE=backups/<file>.dump [FORCE=1]
 	@FILE="$(FILE)" bash ./scripts/restore-db.sh
+
+worktree: ## Run another branch side by side: make worktree NAME=promotions OFFSET=1 BRANCH=feature/R1.1-promotions
+	@if [ -z "$(NAME)" ] || [ -z "$(OFFSET)" ] || [ -z "$(BRANCH)" ]; then echo "Usage: make worktree NAME=<name> OFFSET=<1-99> BRANCH=<branch>"; exit 2; fi
+	@./scripts/worktree-env.sh "$(NAME)" "$(OFFSET)" "$(BRANCH)"
 
 env-prod: ## VPS: create .env from .env.production.example (then edit DOMAIN and ACME_EMAIL)
 	@if [ -f .env ]; then echo ".env already exists; edit it, or move it away first."; exit 1; fi

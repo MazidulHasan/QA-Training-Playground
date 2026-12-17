@@ -1,6 +1,9 @@
 # QA Automation Training Playground: local stack.
 # Start with `make start` (which also creates .env). See docs/DOCKER_SETUP.md.
 name: ${COMPOSE_PROJECT_NAME:-qa-playground}
+# Image names include the project name, so several checkouts (git worktrees of different
+# branches) can run side by side without overwriting each other's images.
+# See docs/PARALLEL_ENVIRONMENTS.md.
 
 # Rotated JSON logs for every service: `docker compose logs` keeps working, the disk does not fill up.
 x-logging: &logging
@@ -44,7 +47,7 @@ services:
   backend:
     build:
       context: ./backend
-    image: qa-playground/backend:local
+    image: ${COMPOSE_PROJECT_NAME:-qa-playground}/backend:local
     restart: unless-stopped
     logging: *logging
     depends_on:
@@ -82,7 +85,7 @@ services:
   frontend:
     build:
       context: ./frontend
-    image: qa-playground/frontend:local
+    image: ${COMPOSE_PROJECT_NAME:-qa-playground}/frontend:local
     restart: unless-stopped
     logging: *logging
     depends_on:
@@ -100,7 +103,7 @@ services:
   mcp-server:
     build:
       context: ./mcp-server
-    image: qa-playground/mcp-server:local
+    image: ${COMPOSE_PROJECT_NAME:-qa-playground}/mcp-server:local
     restart: unless-stopped
     logging: *logging
     depends_on:

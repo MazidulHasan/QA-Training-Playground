@@ -96,6 +96,19 @@ The same images run on a VPS behind Caddy with HTTPS: `make env-prod`, set `DOMA
 `ACME_EMAIL`, `make deploy`. Step-by-step guide for Hostinger (or any Ubuntu server):
 [DEPLOYMENT.md](DEPLOYMENT.md).
 
+## 6. Several branches side by side
+
+Each checkout's `.env` sets its own `COMPOSE_PROJECT_NAME` and ports, and the image names include
+the project name. Git worktrees of different branches can therefore run at the same time, each with
+its own database:
+
+```bash
+./scripts/worktree-env.sh promotions 1 feature/R1.1-promotions   # or: make worktree NAME=promotions OFFSET=1 BRANCH=...
+cd ../QA-Training-Playground-promotions && ./scripts/start.sh      # http://localhost:8081
+```
+
+Step-by-step guide: [PARALLEL_ENVIRONMENTS.md](PARALLEL_ENVIRONMENTS.md).
+
 ## Troubleshooting
 
 | Symptom | Fix |
