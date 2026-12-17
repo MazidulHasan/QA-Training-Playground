@@ -1,0 +1,47 @@
+Requirement ID,Requirement (short),Business Req,Jira,Branch,Design Ref (TDD),Test Scenarios,Manual Module,Automation,Test Status
+FR-C-01,Admin creates coupon with all fields,BR-01,MJ-64,feature/R1.1-promotions,4.1 / 4.4,TS-C-01,15-coupons,pytest test_coupons; Postman Promotions,Not Run
+FR-C-02,Code format and case-insensitive uniqueness,BR-01,MJ-64,feature/R1.1-promotions,4.1 ux_coupons_code,"TS-C-01, TS-C-02",15-coupons,pytest; Playwright api/promotions,Not Run
+FR-C-03,Value and date-window validation,BR-02; BR-03,MJ-64,feature/R1.1-promotions,4.1 CHECKs,TS-C-02,15-coupons,pytest,Not Run
+FR-C-04,Deactivate / delete rules / audit / RBAC,BR-01,MJ-64,feature/R1.1-promotions,4.2 / 7,"TS-C-03, TS-C-04",15-coupons,Playwright api/promotions,Not Run
+FR-C-05,Apply and remove a coupon on the cart,BR-05,MJ-65,feature/R1.1-promotions,4.2 cart_service / 4.5,TS-C-05,15-coupons,Playwright ui/promotions,Not Run
+FR-C-06,Case-insensitive trimmed match,BR-05,MJ-65,feature/R1.1-promotions,4.2 promotion_service,TS-C-05,15-coupons,Playwright api/promotions (catches defect coupon_case_sensitive),Not Run
+FR-C-07,Percent and fixed discount calculation,BR-02,MJ-65,feature/R1.1-promotions,4.3,"TS-C-05, TS-L-06",15-coupons,pytest,Not Run
+FR-C-08,Validation precedence and error codes,BR-03; BR-05,MJ-65,feature/R1.1-promotions,4.4,TS-C-06,15-coupons,pytest decision table; Postman,Not Run
+FR-C-09,Re-validate inside the checkout transaction,BR-05,MJ-65,feature/R1.1-promotions,4.3,TS-C-07,15-coupons,pytest,Not Run
+FR-C-10,Coupon stored on the order and displayed,BR-05,MJ-65,feature/R1.1-promotions,4.1 orders columns / 4.5,TS-C-05,15-coupons,Playwright ui/promotions,Not Run
+FR-C-11,Redemption row per order,BR-04,MJ-66,feature/R1.1-promotions,4.1 coupon_redemptions,TS-C-08,15-coupons,pytest,Not Run
+FR-C-12,Usage limit holds under concurrency,BR-04,MJ-66,feature/R1.1-promotions,4.3 lock=True,TS-C-08,15-coupons,pytest + Playwright Promise.all,Not Run
+FR-C-13,Cancel releases a redemption,BR-06,MJ-66,feature/R1.1-promotions,4.2 order_service._cancel,TS-C-09,15-coupons,pytest,Not Run
+FR-L-01,Earn = floor(net goods value),BR-07,MJ-67,feature/R1.1-promotions,4.2 loyalty_service.earn_for_delivery,TS-L-01,16-loyalty-rewards,pytest,Not Run
+FR-L-02,Credit on delivered only; once per order,BR-07,MJ-67,feature/R1.1-promotions,4.1 ux_loyalty_earn_once,"TS-L-01, TS-L-02",16-loyalty-rewards,pytest,Not Run
+FR-L-03,Ledger rows and non-negative balance,BR-10,MJ-67,feature/R1.1-promotions,4.1 loyalty_transactions,TS-L-10,16-loyalty-rewards,pytest,Not Run
+FR-L-04,Reverse points on refund,BR-12,MJ-67,feature/R1.1-promotions,4.2 reverse_for_refund,TS-L-09,16-loyalty-rewards,pytest,Not Run
+FR-L-05,Earned-points notification,BR-07,MJ-67,feature/R1.1-promotions,4.2,TS-L-01,16-loyalty-rewards,Playwright ui/promotions,Not Run
+FR-L-06,Points field at checkout,BR-08,MJ-68,feature/R1.1-promotions,4.5 PointsRedeemField,TS-L-06,16-loyalty-rewards,Playwright ui/promotions,Not Run
+FR-L-07,Multiple of 100 and minimum 500,BR-08,MJ-68,feature/R1.1-promotions,4.2 validate_redeem,TS-L-03,16-loyalty-rewards,pytest; Postman,Not Run
+FR-L-08,Insufficient balance,BR-08,MJ-68,feature/R1.1-promotions,4.2 validate_redeem,TS-L-04,16-loyalty-rewards,pytest,Not Run
+FR-L-09,50% cap with max_points,BR-08; BR-09,MJ-68,feature/R1.1-promotions,4.3,TS-L-05,16-loyalty-rewards,pytest (catches defect loyalty_cap_off_by_one),Not Run
+FR-L-10,Atomic redeem with the order,BR-08,MJ-68,feature/R1.1-promotions,4.3,TS-L-07,16-loyalty-rewards,pytest,Not Run
+FR-L-11,Refund points on cancel,BR-08,MJ-68,feature/R1.1-promotions,4.2 refund_for_cancel,TS-L-08,16-loyalty-rewards,pytest,Not Run
+BR-S-01..04,Stacking rules and DB invariant,BR-09,MJ-68,feature/R1.1-promotions,4.1 ck_orders_discount_split / 4.3,TS-L-06,16-loyalty-rewards,pytest examples E1-E5,Not Run
+FR-L-12,Rewards page and history API,BR-10,MJ-69,feature/R1.1-promotions,4.4 / 4.5 RewardsPage,TS-L-10,16-loyalty-rewards,Playwright ui/promotions,Not Run
+FR-L-13,Header points chip,BR-10,MJ-69,feature/R1.1-promotions,4.5 SiteHeader,TS-L-10,16-loyalty-rewards,Playwright ui/promotions,Not Run
+FR-L-14,Admin points adjustment with audit,BR-11,MJ-69,feature/R1.1-promotions,4.4,TS-L-10,16-loyalty-rewards,Playwright api/promotions,Not Run
+FR-W-01,Heart toggle; guest redirect,BR-13,MJ-72,feature/R1.1-wishlist,5.4 WishlistButton,TS-W-01,17-wishlist,Playwright ui/wishlist,Not Run
+FR-W-02,Idempotent add; unique pair,BR-13,MJ-72,feature/R1.1-wishlist,5.1 UNIQUE,TS-W-02,17-wishlist,pytest test_wishlist,Not Run
+FR-W-03,Unknown or inactive product errors,BR-13,MJ-72,feature/R1.1-wishlist,5.3,TS-W-03,17-wishlist,Postman Wishlist,Not Run
+FR-W-04,Limit of 50 items,BR-13,MJ-72,feature/R1.1-wishlist,5.3,TS-W-02,17-wishlist,pytest,Not Run
+FR-W-05,Remove and live header badge,BR-13,MJ-72,feature/R1.1-wishlist,5.4 SiteHeader,TS-W-04,17-wishlist,Playwright ui/wishlist (catches defect wishlist_badge_stale),Not Run
+FR-W-06,Wishlist page with price drop and stock state,BR-14,MJ-73,feature/R1.1-wishlist,5.3 / 5.4 WishlistPage,TS-W-05,17-wishlist,Playwright ui/wishlist,Not Run
+FR-W-07,Move to cart with cart rules,BR-14,MJ-73,feature/R1.1-wishlist,5.2 move_to_cart,TS-W-06,17-wishlist,pytest; Playwright api/wishlist,Not Run
+FR-W-08,Inactive item display,BR-14,MJ-73,feature/R1.1-wishlist,5.4,TS-W-05,17-wishlist,Manual only,Not Run
+FR-W-09,Empty state,BR-14,MJ-73,feature/R1.1-wishlist,5.4,TS-W-05,17-wishlist,Playwright ui/wishlist,Not Run
+FR-W-10,Price-drop notification,BR-15,MJ-74,feature/R1.1-wishlist,5.2 on_price_change,TS-W-07,17-wishlist,pytest,Not Run
+FR-W-11,Back-in-stock notification,BR-16,MJ-74,feature/R1.1-wishlist,5.2 on_restock,TS-W-08,17-wishlist,pytest,Not Run
+FR-W-12,No duplicate or irrelevant alerts,BR-15; BR-16,MJ-74,feature/R1.1-wishlist,5.2,"TS-W-07, TS-W-08",17-wishlist,pytest,Not Run
+FR-W-13,Per-item opt-out,BR-17,MJ-74,feature/R1.1-wishlist,5.3 PATCH,TS-W-09,17-wishlist,Postman Wishlist,Not Run
+FR-W-14,Alerts in the same transaction; Wishlist filter,BR-15; BR-16,MJ-74,feature/R1.1-wishlist,5.2 admin_service hooks,TS-W-07,17-wishlist,pytest,Not Run
+NFR-04,New tables read-only for restricted roles,BR-18,"MJ-70, MJ-75",both,4.2 privileges.py,TS-X-03,15/16/17,Playwright api/database,Not Run
+NFR-05,Feature flags off hide UI and return 403,BR-18,"MJ-70, MJ-75",both,2 / 9,TS-X-01,15/16/17,Playwright api,Not Run
+NFR-07,Migrations reversible,BR-18,"MJ-70, MJ-75, MJ-80",both,4.1 / 5.1 / 9,TS-X-02,—,Manual: alembic downgrade -1 / upgrade head,Not Run
+BR-20,Three environments side by side,BR-20,MJ-78,main,3,Smoke on 8080/8081/8082,—,Manual,Not Run
