@@ -105,6 +105,39 @@ tests: `npx playwright test --grep @TC-AUTH-012`. A case that is deliberately le
 [`coverage/manual-only.json`](coverage/manual-only.json) with a reason. The "last run" column comes from
 `test-results/results.json`, which every Playwright run writes.
 
+### Version 2: Refresh with the QA agent
+
+```bash
+npm install                    # once, in the repo root: the agent kit's packages
+make coverage-dashboard-v2     # or: npm run coverage:v2  → http://localhost:4401
+```
+
+Version 2 is a copy of the dashboard above (which stays as it is) connected to the QA agent kit
+(`.claude/agents`, `.claude/commands`, `scripts/*.js`, `config/project.config.json`; see
+[`docs/QA-AGENT.md`](../docs/QA-AGENT.md)). Its **Refresh ▾** menu chooses what a refresh does:
+
+| Choice | Runs | Writes |
+|---|---|---|
+| Recount coverage | instant, no AI | nothing |
+| Rescan every test source | `/qa-discover` | agent data only (`data/`) |
+| Measure a feature's coverage | `/qa-analyze` | agent data and the feature report (`output/`) |
+| Coverage + generate missing manual cases | `/qa-run`, automation steps skipped | new cases in `docs/manual-test-cases/*.csv` (backed up first; nothing deleted) |
+| Coverage + manual cases + automation | `/qa-run` | the above + Playwright tests committed on a local `qa-agent/<feature>` branch (never pushed) |
+| Automate existing manual cases | `/qa-automate` | Playwright tests on the local `qa-agent/<feature>` branch |
+| Recalculate a feature's report | `/qa-report` | agent data and the feature report |
+
+An agent choice opens a window for the feature and its requirements: Jira issue keys, links
+(Confluence, Jira, Google Docs/Sheets, web pages), documents (PDF, Word, images, Excel/CSV,
+Markdown, HTML, JSON, text) and pasted text. Runs that change files ask for confirmation. Progress
+streams into a side panel, and the coverage recounts when the run ends. The other pages are
+**Feature coverage** (requirement coverage per feature, with its report), **Inputs & setup**
+(add manual test files and requirement documents, setup checks) and **Agent runs** (history).
+Modules and "Automate next" groups have an **Automate…** shortcut that fills in their case IDs.
+
+Agent runs use the Claude Code CLI (`claude -p`) through the kit's server, which v2 starts on port
+4322. Test runs read `.env.qa-agent` (copy it from `.env.qa-agent.example`), not the project `.env`.
+The branch step of a run needs a clean working tree.
+
 ## Postman
 
 Import `postman/qa-playground.postman_collection.json` and `postman/local.postman_environment.json`

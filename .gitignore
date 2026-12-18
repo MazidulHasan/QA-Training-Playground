@@ -3,6 +3,7 @@
 .env.*
 !.env.example
 !.env.production.example
+!.env.qa-agent.example
 
 # Python
 __pycache__/
@@ -35,3 +36,9 @@ Thumbs.db
 # Local data / backups
 backups/
 *.log
+
+# QA coverage agent kit (scripts/*.js, .claude/, ui/): working data, reports, uploads
+/data/
+/output/
+/workspace/
+/inputs/requirements/

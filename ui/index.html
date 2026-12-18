@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QA Coverage Agent – Control Panel</title>
+<style>
+  :root {
+    --bg: #f6f7f9; --surface: #ffffff; --surface-2: #f0f2f5; --border: #dfe3e8;
+    --text: #1d2430; --muted: #5d6878; --accent: #257de0; --accent-ink: #ffffff;
+    --good: #0aac23; --warn: #fbb315; --serious: #f18a59; --critical: #dc3c3d;
+    --mono: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
+    --radius: 10px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #12151a; --surface: #1a1f26; --surface-2: #222833; --border: #2f3743;
+      --text: #e6e9ee; --muted: #9aa4b2; --accent: #338ced;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); }
+  header { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; padding: 14px 24px; background: var(--surface); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 2; }
+  header h1 { font-size: 17px; margin: 0; font-weight: 650; }
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-left: auto; }
+  .chip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--border); font-size: 12.5px; color: var(--text); }
+  .dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+  .dot.good { background: var(--good); } .dot.warn { background: var(--warn); } .dot.bad { background: var(--critical); } .dot.run { background: var(--accent); animation: pulse 1.2s infinite; }
+  @keyframes pulse { 50% { opacity: .35; } }
+  main { display: grid; grid-template-columns: minmax(380px, 520px) 1fr; gap: 20px; padding: 20px 24px; align-items: start; }
+  @media (max-width: 980px) { main { grid-template-columns: 1fr; } }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 18px; margin-bottom: 16px; }
+  .card h2 { font-size: 14px; margin: 0 0 12px; font-weight: 650; display: flex; align-items: center; gap: 8px; }
+  .card h2 .sub { font-weight: 400; color: var(--muted); font-size: 12.5px; }
+  label { display: block; font-weight: 550; margin: 12px 0 4px; font-size: 13px; }
+  label .hint { font-weight: 400; color: var(--muted); }
+  input[type=text], input[type=url], textarea, select {
+    width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px;
+    background: var(--surface); color: var(--text); font: inherit;
+  }
+  textarea { resize: vertical; min-height: 64px; }
+  input:focus, textarea:focus, select:focus, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .action { border: 1px solid var(--border); background: var(--surface); border-radius: 8px; padding: 9px 10px; text-align: left; cursor: pointer; color: var(--text); font: inherit; }
+  .action b { display: block; font-size: 13px; }
+  .action span { font-size: 11.5px; color: var(--muted); }
+  .action[aria-pressed=true] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); background: color-mix(in srgb, var(--accent) 8%, var(--surface)); }
+  .drop { border: 1.5px dashed var(--border); border-radius: 8px; padding: 14px; text-align: center; color: var(--muted); cursor: pointer; font-size: 13px; }
+  .drop.over { border-color: var(--accent); color: var(--accent); }
+  .files { list-style: none; margin: 8px 0 0; padding: 0; font-size: 12.5px; }
+  .files li { display: flex; justify-content: space-between; gap: 8px; padding: 3px 0; border-bottom: 1px dashed var(--border); }
+  .files li span:last-child { color: var(--muted); white-space: nowrap; }
+  .files input { margin-right: 6px; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text); padding: 9px 16px; border-radius: 8px; cursor: pointer; font: inherit; font-weight: 600; text-decoration: none; }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+  .btn.danger { color: var(--critical); }
+  .btn:disabled { opacity: .5; cursor: not-allowed; }
+  .bar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 14px; }
+  pre.preview { background: var(--surface-2); border-radius: 8px; padding: 10px 12px; font: 12.5px/1.45 var(--mono); white-space: pre-wrap; word-break: break-word; margin: 6px 0 0; max-height: 160px; overflow: auto; }
+  .errors { color: var(--critical); font-size: 12.5px; white-space: pre-line; margin-top: 6px; }
+  .hidden { display: none !important; }
+  details summary { cursor: pointer; color: var(--muted); font-size: 13px; }
+  .log { height: calc(100vh - 290px); min-height: 360px; overflow: auto; background: var(--surface-2); border-radius: 8px; padding: 10px 12px; font-size: 13px; }
+  .ev { padding: 4px 0; border-bottom: 1px solid color-mix(in srgb, var(--border) 60%, transparent); display: grid; grid-template-columns: 58px 1fr; gap: 8px; }
+  .ev time { color: var(--muted); font: 11.5px var(--mono); padding-top: 2px; }
+  .ev .body { min-width: 0; }
+  .ev.sub .body { padding-left: 14px; border-left: 2px solid var(--border); }
+  .ev .tool { font: 12.5px var(--mono); color: var(--muted); word-break: break-word; }
+  .ev .tool b { color: var(--accent); font-weight: 600; }
+  .ev .agent b { color: var(--text); }
+  .ev .msg { white-space: pre-wrap; word-break: break-word; }
+  .md { white-space: normal; }
+  .md .h { font-weight: 650; margin-top: 8px; }
+  .md .gap { height: 6px; }
+  .md code { font: 12px var(--mono); background: var(--surface); padding: 0 4px; border-radius: 4px; }
+  .ev.error .msg { color: var(--critical); }
+  .ev.stderr .msg { color: var(--serious); font: 12px var(--mono); }
+  .ev.result .msg { font-weight: 600; }
+  .ev details pre { font: 12px/1.4 var(--mono); white-space: pre-wrap; word-break: break-word; margin: 4px 0; max-height: 260px; overflow: auto; }
+  .empty { color: var(--muted); padding: 30px; text-align: center; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 6px 4px; border-bottom: 1px solid var(--border); }
+  th { color: var(--muted); font-weight: 550; font-size: 12px; }
+  td.num { font-variant-numeric: tabular-nums; }
+  a { color: var(--accent); }
+  .muted { color: var(--muted); }
+  .switch { display: flex; align-items: center; gap: 8px; margin-top: 12px; font-size: 13px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>QA Coverage Agent</h1>
+  <span class="chip" id="jobChip"><span class="dot good"></span><span>Idle</span></span>
+  <div class="chips" id="setupChips" aria-label="Setup status"></div>
+</header>
+
+<main>
+  <section>
+    <form id="form" class="card" autocomplete="off">
+      <h2>1 · What do you want to do?</h2>
+      <div class="actions" role="group" aria-label="Action">
+        <button type="button" class="action" data-action="run" aria-pressed="true"><b>Full run</b><span>Analyze, write cases, automate, execute</span></button>
+        <button type="button" class="action" data-action="analyze" aria-pressed="false"><b>Analyze only</b><span>Coverage report, writes nothing</span></button>
+        <button type="button" class="action" data-action="automate" aria-pressed="false"><b>Automate</b><span>Automate cases by ID</span></button>
+        <button type="button" class="action" data-action="report" aria-pressed="false"><b>Refresh report</b><span>Recount after Excel edits</span></button>
+        <button type="button" class="action" data-action="discover" aria-pressed="false"><b>Discover</b><span>Re-read all tests</span></button>
+        <button type="button" class="action" data-action="setup" aria-pressed="false"><b>Setup</b><span>Repo, sheets, staging</span></button>
+      </div>
+
+      <div data-show="run analyze automate report">
+        <h2 style="margin-top:20px">2 · Feature</h2>
+        <label for="feature">Feature slug <span class="hint">– short name, e.g. transaction-limits</span></label>
+        <input type="text" id="feature" list="featureList" placeholder="transaction-limits" required>
+        <datalist id="featureList"></datalist>
+        <div class="row" data-show="run analyze">
+          <div><label for="release">Release <span class="hint">(optional)</span></label><input type="text" id="release" placeholder="2.4"></div>
+          <div><label for="module">Module <span class="hint">(optional)</span></label><input type="text" id="module" placeholder="Spend Account"></div>
+        </div>
+      </div>
+
+      <div data-show="run analyze">
+        <h2 style="margin-top:20px">3 · Requirements <span class="sub">give one or more</span></h2>
+        <label for="jira">Jira issue keys <span class="hint">– comma or space separated</span></label>
+        <input type="text" id="jira" placeholder="SPEND-105, SPEND-106">
+        <label for="urls">Confluence / Jira links <span class="hint">– one per line</span></label>
+        <textarea id="urls" rows="2" placeholder="https://yourcompany.atlassian.net/wiki/spaces/…"></textarea>
+        <label>Documents <span class="hint">– PDF, Word, images, Excel, text</span></label>
+        <div class="drop" id="reqDrop" tabindex="0" role="button">Drop files here or click to choose</div>
+        <input type="file" id="reqInput" multiple class="hidden" accept=".pdf,.docx,.doc,.png,.jpg,.jpeg,.gif,.webp,.txt,.md,.html,.htm,.xlsx,.csv,.json">
+        <ul class="files" id="reqFiles"></ul>
+        <label for="text">Or paste requirement text</label>
+        <textarea id="text" rows="5" placeholder="As a user I can set a daily spending limit between $10 and $1,000…"></textarea>
+      </div>
+
+      <div data-show="automate">
+        <h2 style="margin-top:20px">3 · Test cases to automate</h2>
+        <label for="ids">Test case IDs <span class="hint">– comma or space separated</span></label>
+        <input type="text" id="ids" placeholder="TC-101, TC-102">
+        <label class="switch"><input type="checkbox" id="all"> Automate every automation gap of this feature instead</label>
+      </div>
+
+      <div data-show="setup">
+        <h2 style="margin-top:20px">2 · Automation repository</h2>
+        <label for="repoUrl">GitHub repo URL <span class="hint">(optional – leave empty to keep the current one)</span></label>
+        <input type="url" id="repoUrl" placeholder="https://github.com/your-org/your-tests.git">
+      </div>
+
+      <label for="notes" style="margin-top:18px">Notes for the agent <span class="hint">(optional)</span></label>
+      <textarea id="notes" rows="2" placeholder="e.g. Focus on the API, the UI is not ready yet."></textarea>
+
+      <details style="margin-top:14px">
+        <summary>Advanced: model and tool permissions</summary>
+        <label for="model">Model <span class="hint">(empty = your Claude Code default)</span></label>
+        <input type="text" id="model" placeholder="e.g. opus or sonnet">
+        <label for="allowed">Tools the run may use without asking <span class="hint">– one per line</span></label>
+        <textarea id="allowed" rows="8" style="font: 12px var(--mono)"></textarea>
+        <label for="disallowed">Always blocked <span class="hint">– git push is blocked even if removed here</span></label>
+        <textarea id="disallowed" rows="3" style="font: 12px var(--mono)"></textarea>
+      </details>
+
+      <label style="margin-top:16px">Command that will run</label>
+      <pre class="preview" id="preview">…</pre>
+      <div class="errors" id="errors" role="alert"></div>
+
+      <div class="bar">
+        <button type="submit" class="btn primary" id="execBtn">▶ Execute</button>
+        <button type="button" class="btn danger hidden" id="stopBtn">■ Stop</button>
+        <a class="btn hidden" id="reportBtn" target="_blank" rel="noopener">Open report ↗</a>
+      </div>
+    </form>
+
+    <div class="card">
+      <h2>Manual test files <span class="sub" id="manualDir"></span></h2>
+      <div class="drop" id="manualDrop" tabindex="0" role="button">Drop .xlsx / .csv files here to add them</div>
+      <input type="file" id="manualInput" multiple class="hidden" accept=".xlsx,.xlsm,.csv">
+      <ul class="files" id="manualFiles"></ul>
+      <p class="muted" style="font-size:12.5px;margin:8px 0 0">Files are read fresh on every run. Close them in Excel before running so status columns can be written. Existing files are never overwritten.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="card">
+      <h2>Progress <span class="sub" id="jobInfo"></span></h2>
+      <div class="log" id="log" aria-live="polite"><div class="empty">Fill in the form and press Execute. Progress appears here.</div></div>
+      <label class="switch"><input type="checkbox" id="showDetails"> Show tool output</label>
+    </div>
+    <div class="card">
+      <h2>Features</h2>
+      <table><thead><tr><th>Feature</th><th>Release</th><th>Coverage now → projected</th><th>Report</th></tr></thead>
+        <tbody id="features"><tr><td colspan="4" class="muted">No features yet.</td></tr></tbody></table>
+    </div>
+  </section>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+let action = 'run';
+let reqUploaded = [];          // paths of uploaded requirement files (relative)
+let st = null;                 // last /api/state
+let evSource = null;
+let seen = 0;
+let tried = false;             // show validation errors only after the first Execute
+let lastText = '';
+const STORE = 'qa-agent-ui-v1';
+
+function el(tag, attrs = {}, ...kids) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === 'class') n.className = v; else if (k === 'text') n.textContent = v; else n.setAttribute(k, v);
+  }
+  for (const k of kids) if (k != null) n.append(k);
+  return n;
+}
+
+async function api(path, body) {
+  const res = await fetch(path, body === undefined ? {} : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || res.statusText);
+  return data;
+}
+
+// ---------- form ----------
+function formData() {
+  return {
+    action,
+    feature: $('feature').value.trim(),
+    release: $('release').value, module: $('module').value,
+    jira: $('jira').value, urls: $('urls').value, text: $('text').value,
+    files: [...document.querySelectorAll('#reqFiles input:checked')].map((c) => c.value),
+    ids: $('ids').value, all: $('all').checked,
+    repo_url: $('repoUrl').value, notes: $('notes').value, model: $('model').value.trim(),
+    allowed_tools: $('allowed').value, disallowed_tools: $('disallowed').value,
+  };
+}
+
+function saveLocal() {
+  const d = formData();
+  localStorage.setItem(STORE, JSON.stringify({ action, feature: d.feature, release: d.release, module: d.module, model: d.model, allowed: d.allowed_tools, disallowed: d.disallowed_tools }));
+}
+
+function setAction(a) {
+  action = a;
+  document.querySelectorAll('.action').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.action === a)));
+  document.querySelectorAll('[data-show]').forEach((n) => n.classList.toggle('hidden', !n.dataset.show.split(' ').includes(a)));
+  refreshPreview();
+}
+
+let previewTimer;
+function refreshPreview() {
+  clearTimeout(previewTimer);
+  previewTimer = setTimeout(async () => {
+    saveLocal();
+    try {
+      const r = await api('/api/preview', formData());
+      $('preview').textContent = r.prompt.split('\n\n(Started from')[0];
+      $('errors').textContent = tried ? r.errors.join('\n') : '';
+    } catch (e) { $('errors').textContent = e.message; }
+  }, 200);
+}
+
+document.querySelectorAll('.action').forEach((b) => b.addEventListener('click', () => setAction(b.dataset.action)));
+$('form').addEventListener('input', refreshPreview);
+$('feature').addEventListener('change', () => { $('feature').value = slugify($('feature').value); loadState(); refreshPreview(); });
+
+function slugify(s) { return s.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60); }
+
+// ---------- uploads ----------
+function readAsBase64(file) {
+  return new Promise((resolve, reject) => {
+    const r = new FileReader();
+    r.onload = () => resolve(String(r.result).split(',')[1] || '');
+    r.onerror = reject;
+    r.readAsDataURL(file);
+  });
+}
+
+async function upload(kind, fileList) {
+  const files = [];
+  for (const f of fileList) files.push({ name: f.name, data: await readAsBase64(f) });
+  if (!files.length) return [];
+  const feature = slugify($('feature').value);
+  if (kind === 'requirements') $('feature').value = feature;
+  const r = await api('/api/upload', { kind, feature, files });
+  return r.saved;
+}
+
+function wireDrop(dropId, inputId, kind) {
+  const drop = $(dropId), input = $(inputId);
+  const go = async (list) => {
+    $('errors').textContent = '';
+    try {
+      const saved = await upload(kind, list);
+      if (kind === 'requirements') reqUploaded.push(...saved);
+      await loadState();
+      refreshPreview();
+    } catch (e) { $('errors').textContent = e.message; }
+  };
+  drop.addEventListener('click', () => input.click());
+  drop.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); input.click(); } });
+  input.addEventListener('change', () => { go([...input.files]); input.value = ''; });
+  drop.addEventListener('dragover', (e) => { e.preventDefault(); drop.classList.add('over'); });
+  drop.addEventListener('dragleave', () => drop.classList.remove('over'));
+  drop.addEventListener('drop', (e) => { e.preventDefault(); drop.classList.remove('over'); go([...e.dataTransfer.files]); });
+}
+wireDrop('reqDrop', 'reqInput', 'requirements');
+wireDrop('manualDrop', 'manualInput', 'manual-tests');
+
+function fmtSize(n) { return n > 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB'; }
+
+// ---------- state ----------
+async function loadState() {
+  const f = slugify($('feature').value);
+  st = await api('/api/state' + (f ? '?feature=' + encodeURIComponent(f) : ''));
+  renderChips(); renderFiles(); renderFeatures(); renderJob(st.job);
+}
+
+function chip(ok, text, warnOnly) {
+  return el('span', { class: 'chip' }, el('span', { class: 'dot ' + (ok ? 'good' : warnOnly ? 'warn' : 'bad') }), el('span', { text }));
+}
+
+function renderChips() {
+  const c = $('setupChips'); c.replaceChildren(
+    chip(!!st.claude, st.claude ? 'Claude CLI found' : 'Claude CLI missing'),
+    chip(st.deps_installed, st.deps_installed ? 'npm packages ok' : 'Run npm install'),
+    chip(st.repo_cloned, st.repo_cloned ? 'Automation repo ready' : (st.repo_url ? 'Repo not cloned – run Setup' : 'No repo – run Setup'), true),
+    chip(st.staging_url_set, st.staging_url_set ? 'Staging URL set' : 'No STAGING_URL in .env', true),
+    chip(st.manual_files.length > 0, `${st.manual_files.length} manual test file(s)`, true),
+  );
+}
+
+function renderFiles() {
+  $('manualDir').textContent = st.manual_dir + '/';
+  const mf = $('manualFiles');
+  mf.replaceChildren(...(st.manual_files.length ? st.manual_files.map((f) => el('li', {}, el('span', { text: f.name }), el('span', { text: fmtSize(f.size) }))) : [el('li', {}, el('span', { class: 'muted', text: 'No files yet.' }))]));
+
+  const checked = new Set([...document.querySelectorAll('#reqFiles input:checked')].map((c) => c.value).concat(reqUploaded));
+  reqUploaded = [];
+  const rf = $('reqFiles');
+  rf.replaceChildren(...st.requirement_files.filter((f) => !/^pasted-/.test(f.name) || checked.has(f.path)).map((f) => {
+    const cb = el('input', { type: 'checkbox', value: f.path });
+    cb.checked = checked.has(f.path);
+    cb.addEventListener('change', refreshPreview);
+    return el('li', {}, el('label', { style: 'margin:0;font-weight:400' }, cb, f.name), el('span', { text: fmtSize(f.size) }));
+  }));
+}
+
+function renderFeatures() {
+  const dl = $('featureList'); dl.replaceChildren(...st.features.map((f) => el('option', { value: f.slug }, f.name)));
+  const tb = $('features');
+  if (!st.features.length) { tb.replaceChildren(el('tr', {}, el('td', { colspan: '4', class: 'muted', text: 'No features yet.' }))); return; }
+  tb.replaceChildren(...st.features.map((f) => {
+    const cov = f.coverage == null ? '–' : `${f.coverage}% → ${f.coverage_projected ?? f.coverage}%`;
+    const link = f.has_report ? el('a', { href: '/report/' + encodeURIComponent(f.slug), target: '_blank', rel: 'noopener', text: 'Open' }) : el('span', { class: 'muted', text: '–' });
+    const name = el('a', { href: '#', text: f.slug });
+    name.addEventListener('click', (e) => { e.preventDefault(); $('feature').value = f.slug; $('release').value = f.release; $('module').value = f.module; loadState(); refreshPreview(); });
+    return el('tr', {}, el('td', {}, name), el('td', { text: f.release || '–' }), el('td', { class: 'num', text: cov }), el('td', {}, link));
+  }));
+}
+
+function renderJob(job) {
+  const chipEl = $('jobChip');
+  const running = job && job.status === 'running';
+  const dotClass = !job ? 'good' : running ? 'run' : job.status === 'finished' ? 'good' : job.status === 'stopped' ? 'warn' : 'bad';
+  const label = !job ? 'Idle' : running ? `Running: ${job.label}` : job.status === 'finished' ? 'Last run finished' : job.status === 'stopped' ? 'Last run stopped' : 'Last run failed';
+  chipEl.replaceChildren(el('span', { class: 'dot ' + dotClass }), el('span', { text: label }));
+  $('execBtn').disabled = running;
+  $('stopBtn').classList.toggle('hidden', !running);
+  if (job) $('jobInfo').textContent = `${job.command} · started ${new Date(job.started).toLocaleTimeString()}${job.cost_usd != null ? ` · $${job.cost_usd.toFixed(2)}` : ''}`;
+  const slug = job?.feature;
+  const feat = st?.features.find((f) => f.slug === slug);
+  const rb = $('reportBtn');
+  if (!running && feat?.has_report) { rb.href = '/report/' + encodeURIComponent(slug); rb.classList.remove('hidden'); } else rb.classList.add('hidden');
+  if (running && !evSource) connect();
+}
+
+// ---------- log ----------
+function addEvent(ev) {
+  const log = $('log');
+  if (log.firstElementChild?.classList.contains('empty')) log.replaceChildren();
+  const atBottom = log.scrollHeight - log.scrollTop - log.clientHeight < 40;
+  const t = el('time', { text: new Date(ev.ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }) });
+  const body = el('div', { class: 'body' });
+  const row = el('div', { class: 'ev ' + ev.t + (ev.sub ? ' sub' : '') }, t, body);
+  if (ev.t === 'tool') {
+    const isAgent = ev.name === 'Agent' || ev.name === 'Task';
+    body.append(el('div', { class: 'tool' + (isAgent ? ' agent' : '') }, el('b', { text: isAgent ? '◆ Agent ' : ev.name + ' ' }), ev.text));
+  } else if (ev.t === 'output') {
+    if (!ev.text.trim()) return;
+    row.classList.add('detail');
+    const d = el('details', {}, el('summary', { text: `${ev.name || 'tool'} output` }), el('pre', { text: ev.text }));
+    body.append(d);
+    row.classList.toggle('hidden', !$('showDetails').checked);
+  } else if (ev.t === 'result') {
+    body.append(el('div', { class: 'msg', text: (ev.ok ? '✔ Done' : '✖ Ended with an error') + (ev.cost != null ? ` · cost $${ev.cost.toFixed(2)}` : '') + (ev.duration_ms ? ` · ${Math.round(ev.duration_ms / 60000)} min` : '') }));
+    if (ev.text && ev.text.trim() !== lastText.trim()) body.append(md(ev.text));
+  } else if (ev.t === 'done') {
+    body.append(el('div', { class: 'msg muted', text: `Process ${ev.status} (exit code ${ev.exit_code})` }));
+  } else if (ev.t === 'text') {
+    lastText = ev.text;
+    body.append(md(ev.text));
+  } else {
+    body.append(el('div', { class: 'msg', text: ev.text || '' }));
+  }
+  log.append(row);
+  if (atBottom) log.scrollTop = log.scrollHeight;
+}
+
+// Minimal, safe Markdown: headings, bold, inline code, bullets. Built with DOM nodes (no innerHTML).
+function md(text) {
+  const box = el('div', { class: 'msg md' });
+  for (const line of text.split('\n')) {
+    if (/^\s*(---|\|[-| :]+\|)\s*$/.test(line)) continue;
+    const h = line.match(/^(#{1,4})\s+(.*)$/);
+    const p = el('div', { class: h ? 'h' : line.trim() ? '' : 'gap' });
+    inline(p, h ? h[2] : line.replace(/^\s*[-*]\s+/, '• '));
+    box.append(p);
+  }
+  return box;
+}
+function inline(parent, s) {
+  const re = /(\*\*[^*]+\*\*|`[^`]+`)/g;
+  let i = 0, m;
+  while ((m = re.exec(s))) {
+    if (m.index > i) parent.append(s.slice(i, m.index));
+    const tok = m[0];
+    parent.append(tok.startsWith('**') ? el('strong', { text: tok.slice(2, -2) }) : el('code', { text: tok.slice(1, -1) }));
+    i = m.index + tok.length;
+  }
+  if (i < s.length) parent.append(s.slice(i));
+}
+
+$('showDetails').addEventListener('change', () => document.querySelectorAll('.ev.detail').forEach((r) => r.classList.toggle('hidden', !$('showDetails').checked)));
+
+function connect() {
+  if (evSource) evSource.close();
+  evSource = new EventSource('/api/events?from=' + seen);
+  evSource.onmessage = (m) => {
+    const ev = JSON.parse(m.data);
+    if (ev.seq < seen) return;
+    seen = ev.seq + 1;
+    addEvent(ev);
+    if (ev.t === 'done') { evSource.close(); evSource = null; loadState(); }
+  };
+  evSource.onerror = () => { evSource.close(); evSource = null; setTimeout(loadState, 1500); };
+}
+
+// ---------- run / stop ----------
+$('form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  tried = true;
+  $('errors').textContent = '';
+  if (action === 'run' && !confirm('Full run will write new cases and lifecycle statuses into your spreadsheets (after backing them up) and commit automation code to a local branch. Continue?')) return;
+  try {
+    const r = await api('/api/run', formData());
+    $('log').replaceChildren();
+    seen = 0;
+    tried = false;
+    $('text').value = '';      // pasted text was saved to a file and is now a source
+    renderJob(r.job);
+    connect();
+  } catch (err) { $('errors').textContent = err.message; }
+});
+
+$('stopBtn').addEventListener('click', async () => {
+  if (!confirm('Stop the running process? Work done so far is kept.')) return;
+  await api('/api/stop', {});
+});
+
+// ---------- init ----------
+(async function init() {
+  const saved = JSON.parse(localStorage.getItem(STORE) || '{}');
+  await loadState().catch((e) => { $('errors').textContent = 'Cannot reach the server: ' + e.message; });
+  $('allowed').value = saved.allowed || st?.defaults.allowed.join('\n') || '';
+  $('disallowed').value = saved.disallowed || st?.defaults.disallowed.join('\n') || '';
+  for (const k of ['feature', 'release', 'module', 'model']) if (saved[k]) $(k).value = saved[k];
+  setAction(saved.action || 'run');
+  if (saved.feature) loadState();
+  if (st?.job) connect();   // show the current or last run
+})();
+</script>
+</body>
+</html>

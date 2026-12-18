@@ -1,0 +1,81 @@
+{
+  "project_id": "qa-training-playground",
+  "project_name": "QA Training Playground",
+  "manual_tests": {
+    "excel": {
+      "paths": [
+        "docs/manual-test-cases"
+      ],
+      "extensions": [
+        ".xlsx",
+        ".xlsm",
+        ".csv"
+      ],
+      "header_scan_rows": 20,
+      "min_header_matches": 2,
+      "column_mapping_overrides": {
+        "*::*": {
+          "requirement": "Related Story"
+        }
+      },
+      "skip_sheets": [],
+      "write_back": true,
+      "new_cases_target": "auto"
+    },
+    "google_sheets": [],
+    "jira_tests": {
+      "enabled": false,
+      "jql": ""
+    }
+  },
+  "requirements": {
+    "jira_base_url": "",
+    "jira_project_key": "MJ",
+    "confluence_space_key": ""
+  },
+  "automation": {
+    "repo_url": "",
+    "local_path": ".",
+    "base_branch": "main",
+    "branch_prefix": "qa-agent/",
+    "framework": "playwright",
+    "language": "javascript",
+    "exclude_dirs": [
+      "node_modules",
+      ".git",
+      "dist",
+      "build",
+      "playwright-report",
+      "test-results",
+      "coverage",
+      ".next",
+      "backups",
+      "frontend",
+      "backend",
+      "mcp-server",
+      "ProjectBuilder"
+    ],
+    "postman_globs": [
+      ".postman_collection.json"
+    ]
+  },
+  "execution": {
+    "enabled": true,
+    "env_file": ".env.qa-agent",
+    "install_command": "npm --prefix automation ci",
+    "browsers_install_command": "npx --prefix automation playwright install chromium",
+    "test_command": "node automation/node_modules/@playwright/test/cli.js test --config automation/playwright.config.js",
+    "max_fix_attempts": 3,
+    "timeout_minutes": 30
+  },
+  "coverage": {
+    "mapping_confidence_threshold": 0.6,
+    "countable_lifecycle_statuses": [
+      "Active",
+      "Modified"
+    ],
+    "projected_lifecycle_statuses": [
+      "Draft - AI Generated"
+    ]
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "name": "qa-training-playground-tools",
+  "private": true,
+  "description": "Repository tooling: the QA coverage agent kit (scripts/*.js, ui/) and the automation coverage dashboard v2.",
+  "engines": {
+    "node": ">=20.12"
+  },
+  "scripts": {
+    "qa:ui": "node scripts/ui-server.js",
+    "qa:doctor": "node scripts/doctor.js",
+    "qa:discover": "node scripts/discover.js",
+    "coverage:v2": "node automation/coverage/server-v2.js"
+  },
+  "dependencies": {
+    "@babel/parser": "^7.26.0",
+    "exceljs": "^4.4.0",
+    "mammoth": "^1.8.0"
+  }
+}
