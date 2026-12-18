@@ -8,7 +8,7 @@ import { cards, product, totals } from "../support/seed.js";
 
 const money = (n) => `$${n.toFixed(2)}`;
 
-test("add to cart from the product list updates the header badge", async ({ page, customer, loginAs }) => {
+test("add to cart from the product list updates the header badge", { tag: ["@TC-CART-001"] }, async ({ page, customer, loginAs }) => {
   await loginAs(customer);
   const products = new ProductsPage(page);
   await products.goto("?q=SPO-004");
@@ -16,7 +16,7 @@ test("add to cart from the product list updates the header badge", async ({ page
   await expect(page.getByTestId("header-cart-count")).toHaveText("1");
 });
 
-test("change quantities and remove a line; totals follow", async ({ page, customer, loginAs }) => {
+test("change quantities and remove a line; totals follow", { tag: ["@TC-CART-003", "@TC-CART-006"] }, async ({ page, customer, loginAs }) => {
   await customer.addToCart("SPO-004", 1);
   await customer.addToCart("BOO-002", 1);
   await loginAs(customer);
@@ -29,7 +29,7 @@ test("change quantities and remove a line; totals follow", async ({ page, custom
   await expect(cart.grandTotal).toHaveText(money(totals(2 * product("SPO-004").price).grand_total));
 });
 
-test("checkout with a card shows the order confirmation", async ({ page, customer, loginAs }) => {
+test("checkout with a card shows the order confirmation", { tag: ["@TC-CHK-001"] }, async ({ page, customer, loginAs }) => {
   await customer.addToCart("CLO-001", 1);
   await loginAs(customer);
   const checkout = new CheckoutPage(page);
@@ -42,7 +42,7 @@ test("checkout with a card shows the order confirmation", async ({ page, custome
   await expect(order.status).toHaveAttribute("data-status", "confirmed");
 });
 
-test("a declined card shows an error and keeps the cart", async ({ page, customer, loginAs }) => {
+test("a declined card shows an error and keeps the cart", { tag: ["@TC-CHK-004"] }, async ({ page, customer, loginAs }) => {
   await customer.addToCart("CLO-001", 1);
   await loginAs(customer);
   const checkout = new CheckoutPage(page);
@@ -53,7 +53,7 @@ test("a declined card shows an error and keeps the cart", async ({ page, custome
   expect((await (await customer.get("/cart")).json()).items).toHaveLength(1);
 });
 
-test("a customer cancels an order", async ({ page, customer, loginAs }) => {
+test("a customer cancels an order", { tag: ["@TC-ORD-003"] }, async ({ page, customer, loginAs }) => {
   await customer.addToCart("BOO-002", 1);
   const placed = await (await customer.checkout()).json();
   await loginAs(customer);

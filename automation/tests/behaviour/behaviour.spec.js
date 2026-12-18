@@ -18,7 +18,7 @@ async function withRetry(call, { attempts = 5 } = {}) {
   }
 }
 
-test("slow API: one endpoint is delayed and the response says so", async ({ admin, api }) => {
+test("slow API: one endpoint is delayed and the response says so", { tag: ["@TC-BEH-003"] }, async ({ admin, api }) => {
   await admin.put("/admin/behaviour/slow", {
     global_delay_ms: 0, api_delay_ms: 0, db_delay_ms: 0, endpoint_delays: { "/api/v1/products": 1500 },
   });
@@ -31,14 +31,14 @@ test("slow API: one endpoint is delayed and the response says so", async ({ admi
   expect(Date.now() - fast).toBeLessThan(1000);
 });
 
-test("API timeouts: a client-side timeout fires before the slow response", async ({ admin, api }) => {
+test("API timeouts: a client-side timeout fires before the slow response", { tag: ["@TC-BEH-007"] }, async ({ admin, api }) => {
   await admin.put("/admin/behaviour/slow", {
     global_delay_ms: 0, api_delay_ms: 3000, db_delay_ms: 0, endpoint_delays: {},
   });
   await expect(api.get("/categories", { timeout: 1000 })).rejects.toThrow(/Timeout/i);
 });
 
-test("UI under slow mode: the loading state appears, then the products", async ({ admin, page }) => {
+test("UI under slow mode: the loading state appears, then the products", { tag: ["@TC-BEH-001"] }, async ({ admin, page }) => {
   await admin.put("/admin/behaviour/slow", {
     global_delay_ms: 0, api_delay_ms: 0, db_delay_ms: 0, endpoint_delays: { "/api/v1/products": 2000 },
   });
@@ -48,7 +48,7 @@ test("UI under slow mode: the loading state appears, then the products", async (
   await expect(products.cards.first()).toBeVisible({ timeout: 10_000 }); // a fixed 2 s sleep would be flaky
 });
 
-test("intermittent failures: seeded chaos is repeatable and retries recover", async ({ admin, api }) => {
+test("intermittent failures: seeded chaos is repeatable and retries recover", { tag: ["@TC-BEH-005", "@TC-BEH-006"] }, async ({ admin, api }) => {
   const chaos = { failure_rate: 50, timeout_rate: 0, timeout_ms: 10000, endpoint_failures: {}, fail_after_processing: false, seed: 42 };
   await admin.put("/admin/behaviour/chaos", chaos);
   const run1 = [];
@@ -64,7 +64,7 @@ test("intermittent failures: seeded chaos is repeatable and retries recover", as
   console.log(`recovered after ${attempt} attempt(s)`);
 });
 
-test("retrying a checkout that failed after processing never creates a second order", async ({ admin, customer }) => {
+test("retrying a checkout that failed after processing never creates a second order", { tag: ["@TC-BEH-008"] }, async ({ admin, customer }) => {
   await customer.addToCart("BOO-002", 1);
   await admin.put("/admin/behaviour/chaos", {
     failure_rate: 0, timeout_rate: 0, timeout_ms: 10000, endpoint_failures: { "/api/v1/checkout": 100 },
@@ -80,7 +80,7 @@ test("retrying a checkout that failed after processing never creates a second or
   expect((await (await customer.get("/orders")).json()).total).toBe(1);
 });
 
-test("broken mode: the cart total and the order total disagree", async ({ admin, customer }) => {
+test("broken mode: the cart total and the order total disagree", { tag: ["@TC-BEH-009"] }, async ({ admin, customer }) => {
   await admin.put("/admin/behaviour/broken", { defects: ["cart_tax_miscalculated"] });
   await customer.addToCart("SPO-004", 3);
   const cart = await (await customer.get("/cart")).json();
@@ -88,14 +88,14 @@ test("broken mode: the cart total and the order total disagree", async ({ admin,
   expect(cart.totals.grand_total).not.toBe(order.grand_total); // this is the bug a good test catches
 });
 
-test("broken mode UI defect: prices lose their cents", async ({ admin, page }) => {
+test("broken mode UI defect: prices lose their cents", { tag: ["@TC-BEH-013"] }, async ({ admin, page }) => {
   await admin.put("/admin/behaviour/broken", { defects: ["ui_price_rounding"] });
   const expected = product("AUD-001"); // 89.99 in the seed
   await page.goto(`/products?q=${expected.sku}`);
   await expect(page.getByTestId(`product-card-${expected.sku}`).getByTestId("product-card-price")).toHaveText("$89.00");
 });
 
-test("clean profile: personas behave like standard_user", async ({ admin, api }) => {
+test("clean profile: personas behave like standard_user", { tag: ["@TC-PER-011"] }, async ({ admin, api }) => {
   await admin.post("/admin/behaviour/profiles/clean", {});
   const problem = await api.loginAs("problem_user");
   const response = await problem.get("/products?sort=price_asc&page_size=100");

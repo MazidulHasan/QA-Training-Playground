@@ -53,6 +53,7 @@ Use `RESET_DB=false` while you are exploring data by hand.
 
 ```
 automation/
+├── coverage/                   # automation-coverage dashboard + report (manual cases vs tagged tests)
 ├── fixtures/seed-data.json     # generated: users, products, categories, orders, test cards, store rules
 ├── playwright.config.js        # projects api → ui → behaviour
 ├── postman/                    # collection + local environment (Newman)
@@ -75,6 +76,34 @@ expect(row.status).toBe("confirmed");
 ```
 
 AI agents can do the same through the MCP server (`execute_read_query`, see `docs/MCP_SETUP.md`).
+
+## Automation coverage dashboard
+
+Shows how many of the 173 manual test cases in [`docs/manual-test-cases/`](../docs/manual-test-cases/)
+are automated, overall and per module, for QA leads and managers.
+
+```bash
+make coverage-dashboard        # or: npm run coverage:dashboard  → http://localhost:4400
+make coverage                  # the same figures as a table in the terminal
+make coverage MIN=40           # exit 1 when overall coverage is below 40 % (for CI)
+```
+
+The page shows overall coverage, coverage of the cases that can be automated, coverage by priority and
+by test layer (API, UI, Behaviour), and a bar per module against a target you can set. Select a module
+to see each case with its automated tests and last-run result. The page also lists the high-priority
+cases that still have no automation and any broken traceability links. **Refresh** rescans everything,
+and **Export CSV** downloads the case-level view. It does not need the application stack.
+
+**How a case counts as automated.** A Playwright test carries the case id as a tag:
+
+```js
+test("logout ends the session", { tag: ["@TC-AUTH-012", "@TC-AUTH-013"] }, async ({ page }) => { ... });
+```
+
+One test may cover several cases, and one case may be covered by several tests. The same tags select
+tests: `npx playwright test --grep @TC-AUTH-012`. A case that is deliberately left manual goes in
+[`coverage/manual-only.json`](coverage/manual-only.json) with a reason. The "last run" column comes from
+`test-results/results.json`, which every Playwright run writes.
 
 ## Postman
 

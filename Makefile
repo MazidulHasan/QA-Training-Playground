@@ -28,7 +28,7 @@ BACKEND_CLI := $(COMPOSE) exec -T backend python -m app.cli
 .PHONY: help env start stop restart status logs reset-db clean build test-backend psql psql-practice \
 	sql-on sql-off settings setting behaviour profile profile-normal profile-slow profile-unstable \
 	profile-broken profile-clean slow-on slow-off api-slow chaos-on chaos-off api-fail broken-on broken-off \
-	personas-on personas-off test-mcp test-all mcp-info mcp-logs automation-install test-e2e test-api test-ui \
+	personas-on personas-off test-mcp test-all mcp-info mcp-logs automation-install test-e2e test-api test-ui coverage coverage-dashboard \
 	test-postman fixtures fixtures-check backup restore env-prod deploy worktree
 
 help: ## Show this help
@@ -170,6 +170,12 @@ test-ui: ## Playwright browser tests only
 
 test-postman: ## Run the Postman collection with Newman
 	@cd automation && npm run postman
+
+coverage: ## Automation coverage of the manual test cases, per module (MIN=40 fails below 40 %)
+	@cd automation && node coverage/report.js $(if $(MIN),--min $(MIN))
+
+coverage-dashboard: ## Automation coverage dashboard at http://localhost:4400 (COVERAGE_PORT to change)
+	@cd automation && node coverage/server.js
 
 fixtures: ## Regenerate automation/fixtures/seed-data.json from the seed (uses the *_test database)
 	@$(COMPOSE) exec -T backend python -m app.cli export-fixtures > automation/fixtures/seed-data.json

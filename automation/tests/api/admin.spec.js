@@ -11,7 +11,7 @@ const newProduct = (sku) => ({
   quantity_available: 10,
 });
 
-test("product CRUD: create, read, update, patch, delete", async ({ admin, api }) => {
+test("product CRUD: create, read, update, patch, delete", { tag: ["@TC-ADM-002", "@TC-API-010"] }, async ({ admin, api }) => {
   const sku = uniqueSku("CRUD");
   const created = await admin.post("/admin/products", newProduct(sku));
   expect(created.status()).toBe(201);
@@ -31,7 +31,7 @@ test("product CRUD: create, read, update, patch, delete", async ({ admin, api })
   expect((await admin.get(`/admin/products/${id}`)).status()).toBe(404);
 });
 
-test("duplicate SKU → 409, invalid fields → 422 with details", async ({ admin }) => {
+test("duplicate SKU → 409, invalid fields → 422 with details", { tag: ["@TC-ADM-003", "@TC-API-006"] }, async ({ admin }) => {
   const sku = uniqueSku("DUP");
   await admin.post("/admin/products", newProduct(sku));
   const duplicate = await admin.post("/admin/products", newProduct(sku));
@@ -44,7 +44,7 @@ test("duplicate SKU → 409, invalid fields → 422 with details", async ({ admi
   expect(fields).toEqual(expect.arrayContaining(["sku", "price", "category_ids"]));
 });
 
-test("inventory uses optimistic locking", async ({ admin }) => {
+test("inventory uses optimistic locking", { tag: ["@TC-ADM-006"] }, async ({ admin }) => {
   const { id } = await (await admin.post("/admin/products", newProduct(uniqueSku("LOCK")))).json();
   const { version } = await (await admin.get(`/admin/inventory/${id}`)).json();
   const first = await admin.patch(`/admin/inventory/${id}`, { quantity_available: 50, version });
@@ -54,7 +54,7 @@ test("inventory uses optimistic locking", async ({ admin }) => {
   expect((await stale.json()).error.code).toBe("VERSION_CONFLICT");
 });
 
-test("order status workflow rejects skipped steps", async ({ admin, customer }) => {
+test("order status workflow rejects skipped steps", { tag: ["@TC-ADM-007", "@TC-ADM-008"] }, async ({ admin, customer }) => {
   await customer.addToCart("BOO-002", 1);
   const order = await (await customer.checkout()).json(); // confirmed
   const jump = await admin.patch(`/admin/orders/${order.id}/status`, { status: "delivered" });
@@ -69,13 +69,13 @@ test("order status workflow rejects skipped steps", async ({ admin, customer }) 
 
 test.describe("role-based access control", () => {
   for (const path of ["/admin/dashboard", "/admin/users", "/admin/settings", "/admin/behaviour"]) {
-    test(`a customer gets 403 on ${path}`, async ({ api }) => {
+    test(`a customer gets 403 on ${path}`, { tag: ["@TC-ADM-014", "@TC-API-008"] }, async ({ api }) => {
       const customer = await api.loginAs("standard_user");
       expect((await customer.get(path)).status()).toBe(403);
     });
   }
 
-  test("support_user can read orders but not change products or settings", async ({ api }) => {
+  test("support_user can read orders but not change products or settings", { tag: ["@TC-ADM-013"] }, async ({ api }) => {
     const support = await api.loginAs("support_user");
     expect((await support.get("/admin/orders")).status()).toBe(200);
     const denied = await support.post("/admin/products", {});
@@ -84,7 +84,7 @@ test.describe("role-based access control", () => {
     expect((await support.get("/admin/settings")).status()).toBe(403);
   });
 
-  test("anonymous requests get 401", async ({ api }) => {
+  test("anonymous requests get 401", { tag: ["@TC-API-008"] }, async ({ api }) => {
     expect((await api.get("/admin/dashboard")).status()).toBe(401);
   });
 });

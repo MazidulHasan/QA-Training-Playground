@@ -3,7 +3,7 @@ import { expect, test } from "../support/fixtures.js";
 import { DEMO_PASSWORD } from "../support/env.js";
 import { LoginPage } from "../pages/LoginPage.js";
 
-test("standard_user logs in and lands on the account page", async ({ page }) => {
+test("standard_user logs in and lands on the account page", { tag: ["@TC-AUTH-001"] }, async ({ page }) => {
   const login = new LoginPage(page);
   await login.goto();
   await login.login("standard_user", DEMO_PASSWORD);
@@ -11,7 +11,7 @@ test("standard_user logs in and lands on the account page", async ({ page }) => 
   await expect(page.getByTestId("header-cart")).toBeVisible();
 });
 
-test("a wrong password shows an error and stays on the login page", async ({ page }) => {
+test("a wrong password shows an error and stays on the login page", { tag: ["@TC-AUTH-003"] }, async ({ page }) => {
   const login = new LoginPage(page);
   await login.goto();
   await login.login("standard_user", "wrong-password");
@@ -19,14 +19,14 @@ test("a wrong password shows an error and stays on the login page", async ({ pag
   await expect(page).toHaveURL(/\/login/);
 });
 
-test("locked_out_user sees the locked-account message", async ({ page }) => {
+test("locked_out_user sees the locked-account message", { tag: ["@TC-AUTH-005"] }, async ({ page }) => {
   const login = new LoginPage(page);
   await login.goto();
   await login.login("locked_out_user", DEMO_PASSWORD);
   await expect(login.error).toContainText(/locked/i);
 });
 
-test("empty fields are validated in the browser", async ({ page }) => {
+test("empty fields are validated in the browser", { tag: ["@TC-AUTH-007"] }, async ({ page }) => {
   const login = new LoginPage(page);
   await login.goto();
   await login.submit.click();
@@ -42,7 +42,7 @@ test("the login page lists the demo accounts", async ({ page }) => {
   }
 });
 
-test("logout ends the session", async ({ page, loginAs }) => {
+test("logout ends the session", { tag: ["@TC-AUTH-012", "@TC-AUTH-013"] }, async ({ page, loginAs }) => {
   await loginAs("standard_user");
   await page.goto("/account");
   await page.getByTestId("user-menu-trigger").click();

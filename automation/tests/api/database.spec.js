@@ -4,7 +4,7 @@ import { expect, test } from "../support/fixtures.js";
 import { lit } from "../support/db.js";
 import { product, seed } from "../support/seed.js";
 
-test("an order, its items and its payment are consistent", async ({ customer, db }) => {
+test("an order, its items and its payment are consistent", { tag: ["@TC-CHK-012"] }, async ({ customer, db }) => {
   await customer.addToCart("SPO-004", 2);
   await customer.addToCart("CLO-001", 1);
   const order = await (await customer.checkout()).json();
@@ -22,7 +22,7 @@ test("an order, its items and its payment are consistent", async ({ customer, db
   expect(Number(row.grand_total)).toBeCloseTo(Number(row.subtotal) + Number(row.tax_total) + Number(row.shipping_total), 2);
 });
 
-test("order lines keep the purchase-time price after a price change", async ({ customer, admin, db }) => {
+test("order lines keep the purchase-time price after a price change", { tag: ["@TC-CHK-011"] }, async ({ customer, admin, db }) => {
   const sku = `PRICE-${Date.now().toString(36).toUpperCase()}`;
   const { id } = await (
     await admin.post("/admin/products", {
@@ -61,7 +61,7 @@ test("seed orders are still present with their original totals", async ({ db }) 
   expect(Number(row.grand_total)).toBe(first.grand_total);
 });
 
-test("the API's order list matches the database", async ({ customer, db }) => {
+test("the API's order list matches the database", { tag: ["@TC-ORD-001"] }, async ({ customer, db }) => {
   await customer.addToCart("BOO-002", 1);
   await customer.checkout();
   const apiOrders = (await (await customer.get("/orders")).json()).items.map((o) => o.order_number);

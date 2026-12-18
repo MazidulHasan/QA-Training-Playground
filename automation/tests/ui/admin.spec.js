@@ -2,7 +2,7 @@
 import { expect, test } from "../support/fixtures.js";
 import { AdminProductsPage } from "../pages/AdminProductsPage.js";
 
-test("an admin creates a product that then appears in the store, and deletes it", async ({ page, loginAs }) => {
+test("an admin creates a product that then appears in the store, and deletes it", { tag: ["@TC-ADM-002"] }, async ({ page, loginAs }) => {
   const sku = `UI-${Date.now().toString(36).toUpperCase()}`;
   await loginAs("admin_user");
   const admin = new AdminProductsPage(page);
@@ -25,7 +25,7 @@ test("an admin creates a product that then appears in the store, and deletes it"
   await expect(admin.row(sku)).toHaveCount(0);
 });
 
-test("form validation lists every problem before anything is saved", async ({ page, loginAs }) => {
+test("form validation lists every problem before anything is saved", { tag: ["@TC-ADM-003"] }, async ({ page, loginAs }) => {
   await loginAs("admin_user");
   const admin = new AdminProductsPage(page);
   await admin.goto();
@@ -37,13 +37,13 @@ test("form validation lists every problem before anything is saved", async ({ pa
   await expect(page.getByTestId("product-category_ids-error")).toBeVisible();
 });
 
-test("a customer who opens the back office sees 'Access denied'", async ({ page, loginAs }) => {
+test("a customer who opens the back office sees 'Access denied'", { tag: ["@TC-ADM-014"] }, async ({ page, loginAs }) => {
   await loginAs("standard_user");
   await page.goto("/admin");
   await expect(page.getByTestId("access-denied")).toBeVisible();
 });
 
-test("support_user sees only the sections they may use", async ({ page, loginAs }) => {
+test("support_user sees only the sections they may use", { tag: ["@TC-ADM-012"] }, async ({ page, loginAs }) => {
   await loginAs("support_user");
   await page.goto("/admin");
   await expect(page.getByTestId("admin-nav-orders")).toBeVisible();

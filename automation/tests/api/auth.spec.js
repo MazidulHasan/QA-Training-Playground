@@ -11,7 +11,7 @@ const expectError = async (response, status, code) => {
   return body.error;
 };
 
-test("standard_user logs in and gets tokens and a profile", async ({ api }) => {
+test("standard_user logs in and gets tokens and a profile", { tag: ["@TC-AUTH-001"] }, async ({ api }) => {
   const response = await api.post("/auth/login", { username: "standard_user", password: DEMO_PASSWORD });
   expect(response.status()).toBe(200);
   const body = await response.json();
@@ -20,12 +20,12 @@ test("standard_user logs in and gets tokens and a profile", async ({ api }) => {
   expect(body.user).toMatchObject({ username: "standard_user", email: user("standard_user").email, roles: ["customer"] });
 });
 
-test("login also accepts the e-mail address", async ({ api }) => {
+test("login also accepts the e-mail address", { tag: ["@TC-AUTH-002"] }, async ({ api }) => {
   const response = await api.post("/auth/login", { username: user("standard_user").email, password: DEMO_PASSWORD });
   expect(response.status()).toBe(200);
 });
 
-test("wrong password is rejected without revealing which field was wrong", async ({ api }) => {
+test("wrong password is rejected without revealing which field was wrong", { tag: ["@TC-AUTH-003", "@TC-AUTH-004"] }, async ({ api }) => {
   const error = await expectError(
     await api.post("/auth/login", { username: "standard_user", password: "wrong-password" }),
     401,
@@ -35,7 +35,7 @@ test("wrong password is rejected without revealing which field was wrong", async
   expect(unknownUser.error.message).toBe(error.message); // no username enumeration
 });
 
-test("locked_out_user is blocked after a correct password", async ({ api }) => {
+test("locked_out_user is blocked after a correct password", { tag: ["@TC-AUTH-005"] }, async ({ api }) => {
   await expectError(
     await api.post("/auth/login", { username: "locked_out_user", password: DEMO_PASSWORD }),
     403,
@@ -43,7 +43,7 @@ test("locked_out_user is blocked after a correct password", async ({ api }) => {
   );
 });
 
-test("missing fields return a validation error per field", async ({ api }) => {
+test("missing fields return a validation error per field", { tag: ["@TC-API-006"] }, async ({ api }) => {
   const error = await expectError(await api.post("/auth/login", {}), 422, "VALIDATION_ERROR");
   expect(error.details.map((d) => d.field).sort()).toEqual(["password", "username"]);
 });
@@ -52,7 +52,7 @@ for (const [label, headers] of [
   ["no token", {}],
   ["a malformed token", { Authorization: "Bearer not-a-jwt" }],
 ]) {
-  test(`protected endpoints answer 401 with ${label}`, async ({ api }) => {
+  test(`protected endpoints answer 401 with ${label}`, { tag: ["@TC-API-008"] }, async ({ api }) => {
     const response = await api.get("/auth/me", { headers });
     expect(response.status()).toBe(401);
     expect(response.headers()["www-authenticate"]).toBe("Bearer");
@@ -67,14 +67,14 @@ test("refresh tokens rotate and cannot be reused", async ({ customer, api }) => 
   await expectError(await api.post("/auth/refresh", { refresh_token: customer.tokens.refresh_token }), 401, "TOKEN_REVOKED");
 });
 
-test("logout revokes the refresh token and is idempotent", async ({ customer, api }) => {
+test("logout revokes the refresh token and is idempotent", { tag: ["@TC-AUTH-012"] }, async ({ customer, api }) => {
   const body = { refresh_token: customer.tokens.refresh_token };
   expect((await api.post("/auth/logout", body)).status()).toBe(204);
   expect((await api.post("/auth/logout", body)).status()).toBe(204);
   await expectError(await api.post("/auth/refresh", body), 401, "TOKEN_REVOKED");
 });
 
-test("registration rejects a duplicate username", async ({ customer, api }) => {
+test("registration rejects a duplicate username", { tag: ["@TC-AUTH-010"] }, async ({ customer, api }) => {
   const response = await api.post("/auth/register", {
     username: customer.user.username,
     email: `other_${customer.user.username}@example.com`,

@@ -2,7 +2,7 @@
 import { expect, test } from "../support/fixtures.js";
 import { ProductsPage } from "../pages/ProductsPage.js";
 
-test("visual_user gets the visual-defect styles, standard_user does not", async ({ page, loginAs }) => {
+test("visual_user gets the visual-defect styles, standard_user does not", { tag: ["@TC-PER-009"] }, async ({ page, loginAs }) => {
   await loginAs("visual_user");
   await page.goto("/products");
   await expect(page.locator("[data-visual-defects]")).toHaveCount(1);
@@ -10,14 +10,14 @@ test("visual_user gets the visual-defect styles, standard_user does not", async 
   await expect(price).toHaveCSS("color", "rgb(220, 38, 38)"); // the deliberate red price
 });
 
-test("standard_user has no visual defects", async ({ page, loginAs }) => {
+test("standard_user has no visual defects", { tag: ["@TC-PER-001"] }, async ({ page, loginAs }) => {
   await loginAs("standard_user");
   await page.goto("/products");
   await expect(page.getByTestId("product-card-price").first()).toBeVisible();
   await expect(page.locator("[data-visual-defects]")).toHaveCount(0);
 });
 
-test("problem_user: product cards link to the wrong product", async ({ page, loginAs }) => {
+test("problem_user: product cards link to the wrong product", { tag: ["@TC-PER-004"] }, async ({ page, loginAs }) => {
   await loginAs("problem_user");
   const products = new ProductsPage(page);
   await products.goto();
@@ -26,7 +26,7 @@ test("problem_user: product cards link to the wrong product", async ({ page, log
   await expect(card.getByTestId("product-card-name")).toHaveAttribute("href", `/products/${id + 1}`);
 });
 
-test("problem_user: sorting by price is ignored", async ({ page, loginAs }) => {
+test("problem_user: sorting by price is ignored", { tag: ["@TC-PER-002"] }, async ({ page, loginAs }) => {
   await loginAs("problem_user");
   const products = new ProductsPage(page);
   await products.goto("?sort=price_asc");
@@ -34,7 +34,7 @@ test("problem_user: sorting by price is ignored", async ({ page, loginAs }) => {
   expect(prices).not.toEqual([...prices].sort((a, b) => a - b));
 });
 
-test("error_user: removing a cart line fails and the line stays", async ({ page, api, loginAs }) => {
+test("error_user: removing a cart line fails and the line stays", { tag: ["@TC-PER-006"] }, async ({ page, api, loginAs }) => {
   const client = await loginAs("error_user");
   await client.delete("/cart");
   await client.addToCart("BOO-002", 1);

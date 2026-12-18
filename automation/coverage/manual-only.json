@@ -1,0 +1,7 @@
+{
+  "_comment": "Manual test cases that are deliberately not automated. They count as 'manual-only' and are left out of the 'automatable coverage' figure. Give every entry a reason a reviewer can check.",
+  "cases": {
+    "TC-MCP-003": "Connecting Claude Code to the MCP server is a one-off client set-up check done by a person in an AI client; there is nothing stable to drive from a test runner.",
+    "TC-API-002": "Authorising inside the Swagger UI exercises a third-party page; the same token flow is covered by the API tests."
+  }
+}
